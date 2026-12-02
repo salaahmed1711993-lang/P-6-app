@@ -6,17 +6,17 @@
   <title>Primary 3 - Term 2 | Mr. Ahmed Salama</title>
   <style>
     :root {
-      --bg: #f4f8fb;
+      --bg: #f0f4f8;
       --card: #ffffff;
-      --primary: #1565c0;
-      --primary-dark: #0d47a1;
-      --accent: #00897b;
-      --success: #2e7d32;
-      --error: #c62828;
-      --text: #1c2833;
-      --muted: #5d6d7e;
-      --border: #d6e4f0;
-      --shadow: 0 8px 24px rgba(13, 71, 161, 0.08);
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --accent: #0e9f6e;
+      --warn: #d97706;
+      --error: #e02424;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --font-scale: 1;
     }
 
     * {
@@ -35,15 +35,15 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
       background: #ffffff;
-      border-bottom: 2px solid var(--border);
-      padding: 12px 16px;
+      border-bottom: 2px solid #e5e7eb;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .back-btn {
@@ -51,13 +51,10 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
+      padding: 9px 15px;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .back-btn:hover {
@@ -65,7 +62,7 @@
     }
 
     .brand-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--primary-dark);
       text-align: center;
@@ -78,46 +75,46 @@
     }
 
     .size-btn {
-      background: #e8f1fa;
+      background: #eff6ff;
       color: var(--primary-dark);
-      border: 1.5px solid var(--border);
+      border: 1.5px solid #bfdbfe;
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 1rem;
+      padding: 7px 11px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .container {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 18px 14px 50px;
     }
 
     .card {
       background: var(--card);
-      border: 2px solid var(--border);
+      border: 2px solid #e5e7eb;
       border-radius: 20px;
-      padding: 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
     }
 
     .lock-box {
-      max-width: 440px;
-      margin: 40px auto;
+      max-width: 430px;
+      margin: 35px auto;
       text-align: center;
     }
 
     .pin-input {
       width: 100%;
-      font-size: 1.8rem;
+      font-size: 1.9rem;
       text-align: center;
       letter-spacing: 8px;
-      padding: 14px;
+      padding: 12px;
       border: 2px solid var(--primary);
       border-radius: 14px;
-      margin: 14px 0;
+      margin: 12px 0;
       font-weight: 800;
     }
 
@@ -127,8 +124,8 @@
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 14px 20px;
-      font-size: 1.2rem;
+      padding: 13px 18px;
+      font-size: 1.15rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -137,15 +134,26 @@
       background: var(--primary-dark);
     }
 
-    .secondary-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mode-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
       cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-card:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
     }
 
     .grid-units {
@@ -156,40 +164,34 @@
     }
 
     .unit-card {
-      background: #f9fcff;
-      border: 2px solid var(--border);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: 0.15s ease;
     }
 
     .unit-card:hover {
-      transform: translateY(-2px);
       border-color: var(--primary);
-    }
-
-    .unit-emoji {
-      font-size: 2.2rem;
-      display: block;
-      margin-bottom: 8px;
+      transform: translateY(-2px);
     }
 
     .lesson-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tab-btn {
-      background: #eaf2f8;
+      background: #e2e8f0;
       color: var(--text);
       border: 2px solid transparent;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 1rem;
-      font-weight: 700;
+      padding: 9px 13px;
+      font-size: 0.95rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -198,75 +200,102 @@
       color: #fff;
     }
 
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 2px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* الصورتين فوق تحتهم الكلمات الإنجليزي والعربي */
+    .words-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    .word-card {
+      background: #ffffff;
+      border: 2.5px solid #bfdbfe;
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .word-card:hover {
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .word-emoji {
+      font-size: calc(2.7rem * var(--font-scale));
+      display: block;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .word-en {
+      font-size: calc(1.35rem * var(--font-scale));
+      font-weight: 900;
+      color: var(--primary-dark);
+      display: block;
+    }
+
+    .word-ar {
+      direction: rtl;
+      font-size: calc(1.05rem * var(--font-scale));
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      margin-top: 4px;
+    }
+
     .sentence-box {
       direction: ltr;
       text-align: left;
-      background: #f0f7ff;
-      border: 2px solid #b8d8f8;
+      background: #eff6ff;
+      border: 2.5px solid #93c5fd;
       border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
       cursor: pointer;
     }
 
     .sentence-en {
-      font-size: calc(1.55rem * var(--font-scale, 1));
-      font-weight: 800;
-      color: #0b2545;
+      font-size: calc(1.6rem * var(--font-scale));
+      font-weight: 900;
+      color: #0f172a;
       line-height: 1.5;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .sentence-ar {
       direction: rtl;
       text-align: right;
-      font-size: calc(1.15rem * var(--font-scale, 1));
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .key-words {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      direction: ltr;
-    }
-
-    .word-chip {
-      background: #ffffff;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 16px;
-      text-align: center;
-      min-width: 135px;
-      cursor: pointer;
-    }
-
-    .word-chip:hover {
-      border-color: var(--accent);
-    }
-
-    .chip-emoji {
-      font-size: calc(1.8rem * var(--font-scale, 1));
-      display: block;
-      line-height: 1.2;
-    }
-
-    .chip-en {
-      font-size: calc(1.2rem * var(--font-scale, 1));
+      font-size: calc(1.2rem * var(--font-scale));
       font-weight: 800;
-      color: var(--primary-dark);
-      display: block;
-      margin-top: 4px;
-    }
-
-    .chip-ar {
-      direction: rtl;
-      font-size: calc(0.95rem * var(--font-scale, 1));
-      color: var(--accent);
-      font-weight: 700;
-      display: block;
+      color: #334155;
     }
 
     .nav-row {
@@ -274,34 +303,33 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-top: 12px;
     }
 
     .option-btn {
       width: 100%;
       text-align: left;
       direction: ltr;
-      background: #f8fbff;
-      border: 2px solid var(--border);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
       border-radius: 14px;
       padding: 14px 16px;
-      font-size: calc(1.15rem * var(--font-scale, 1));
-      font-weight: 700;
+      font-size: calc(1.2rem * var(--font-scale));
+      font-weight: 800;
       color: var(--text);
       margin-bottom: 10px;
       cursor: pointer;
     }
 
     .option-btn.correct {
-      background: #e8f5e9;
-      border-color: var(--success);
-      color: var(--success);
+      background: #dcfce7;
+      border-color: var(--accent);
+      color: #065f46;
     }
 
     .option-btn.wrong {
-      background: #ffebee;
+      background: #fee2e2;
       border-color: var(--error);
-      color: var(--error);
+      color: #991b1b;
     }
 
     .feedback {
@@ -313,13 +341,13 @@
     }
 
     .feedback.ok {
-      background: #e8f5e9;
-      color: var(--success);
+      background: #dcfce7;
+      color: #065f46;
     }
 
     .feedback.bad {
-      background: #ffebee;
-      color: var(--error);
+      background: #fee2e2;
+      color: #991b1b;
     }
 
     .hidden {
@@ -330,15 +358,15 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.95rem;
-      margin-top: 24px;
-      font-weight: 700;
+      margin-top: 22px;
+      font-weight: 800;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <button class="back-btn" id="backBtn" onclick="handleBack()">⬅ رجوع</button>
-    <div class="brand-title" id="headerTitle">Primary 3 - Term 2 | Mr. Ahmed Salama</div>
+    <button class="back-btn" onclick="handleBack()">⬅ رجوع</button>
+    <div class="brand-title">Primary 3 - Term 2 | Mr. Ahmed Salama</div>
     <div class="font-controls">
       <button class="size-btn" onclick="changeFont(-0.12)" title="تصغير الخط">A-</button>
       <button class="size-btn" onclick="changeFont(0.12)" title="تكبير الخط">A+</button>
@@ -346,51 +374,78 @@
   </header>
 
   <main class="container">
+    <!-- 1. شاشة الدخول بالرقم السري -->
     <section id="lockScreen" class="card lock-box">
-      <div style="font-size: 3rem;">🔐</div>
+      <div style="font-size: 3.2rem;">🔐</div>
       <h2>الصف الثالث الابتدائي - الترم الثاني</h2>
-      <p style="color: var(--muted); font-weight: 700;">مستر أحمد سلامة — 01010862276</p>
-      <p style="font-size: 0.95rem; color: var(--primary-dark); font-weight: 700;">أدخل الرقم السري للدخول (الرقم: 2026)</p>
+      <p style="color: var(--muted); font-weight: 800;">مستر أحمد سلامة — 01010862276</p>
+      <p style="color: var(--primary-dark); font-weight: 800;">أدخل الرقم السري للدخول (2026)</p>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" />
-      <button class="primary-btn" onclick="unlockApp()">دخول إلى التطبيق</button>
-      <div id="pinError" class="feedback bad hidden">الرقم السري غير صحيح، جرب 2026</div>
+      <button class="primary-btn" onclick="unlockApp()">دخول</button>
+      <div id="pinError" class="feedback bad hidden">الرقم السري غير صحيح، اكتب 2026</div>
     </section>
 
+    <!-- 2. شاشة اختيار نظام الفتح (المنهج كله مفتوح أم درس بدرس) -->
+    <section id="setupScreen" class="card hidden">
+      <h2 style="margin-top: 0; text-align: center;">اختر نظام الدراسة</h2>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="selectAccessMode('full')">
+          <div style="font-size: 2.6rem;">📚</div>
+          <h3>المنهج مفتوح بالكامل</h3>
+          <p style="color: var(--muted); font-weight: 700;">فتح جميع الوحدات والدروس في أي وقت</p>
+        </div>
+        <div class="mode-card" onclick="selectAccessMode('step')">
+          <div style="font-size: 2.6rem;">🎯</div>
+          <h3>درس بدرس بالترتيب</h3>
+          <p style="color: var(--muted); font-weight: 700;">يُفتح الدرس التالي بعد إنهاء أسئلة الدرس الحالي</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. شاشة اختيار الوحدة -->
     <section id="homeScreen" class="hidden">
       <div class="card">
-        <h2 style="margin-top: 0;">اختر الوحدة الدراسية</h2>
-        <p style="color: var(--muted); font-weight: 700;">اضغط على أي جملة أو كلمة لسماع النطق الأمريكي بوضوح وبطء.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h2 style="margin: 0;">الوحدات الدراسية (Units 1 - 5)</h2>
+          <span id="accessBadge" style="background: #eff6ff; color: var(--primary-dark); padding: 6px 12px; border-radius: 10px; font-weight: 800;"></span>
+        </div>
         <div class="grid-units" id="unitsGrid"></div>
       </div>
     </section>
 
+    <!-- 4. شاشة الدرس (شرح فقط / أسئلة فقط) -->
     <section id="lessonScreen" class="hidden">
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-          <h2 id="unitHeading" style="margin: 0;"></h2>
-          <button class="secondary-btn" id="modeToggleBtn" onclick="toggleMode()">الذهاب إلى أسئلة الدرس المباشرة</button>
-        </div>
+        <h2 id="unitHeading" style="margin-top: 0;"></h2>
         <div class="lesson-tabs" id="lessonTabs"></div>
 
+        <div class="action-bar">
+          <button class="filter-btn active" id="btnStudyOnly" onclick="setViewType('study')">📖 شرح فقط (كلمات وجمل)</button>
+          <button class="filter-btn" id="btnQuizOnly" onclick="setViewType('quiz')">📝 أسئلة فقط (اختبار الدرس)</button>
+        </div>
+
+        <!-- عرض الشرح: الصورتين فوق وتحتهم الكلمات الإنجليزي والعربي ثم الجملة -->
         <div id="studyView">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; color: var(--primary-dark);">
             <span id="lessonSubTitle"></span>
             <span id="sentenceCounter"></span>
           </div>
 
+          <div class="words-pair" id="wordsPairBox"></div>
+
           <div class="sentence-box" onclick="speakCurrentSentence()">
             <div class="sentence-en" id="sentenceEn"></div>
             <div class="sentence-ar" id="sentenceAr"></div>
-            <div class="key-words" id="keyWordsRow" onclick="event.stopPropagation()"></div>
           </div>
 
           <div class="nav-row">
-            <button class="back-btn" onclick="prevSentence()">◀ الجملة السابقة</button>
-            <button class="secondary-btn" onclick="speakCurrentSentence()">🔊 اسمع الجملة</button>
-            <button class="back-btn" onclick="nextSentence()">الجملة التالية ▶</button>
+            <button class="back-btn" onclick="prevSentence()">◀ السابق</button>
+            <span style="font-weight: 800; color: var(--muted);">اضغط على الكلمة أو الجملة للنطق</span>
+            <button class="back-btn" onclick="nextSentence()">التالي ▶</button>
           </div>
         </div>
 
+        <!-- عرض الأسئلة البسيطة المباشرة -->
         <div id="quizView" class="hidden">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 800;">
             <span id="quizCounter"></span>
@@ -407,51 +462,54 @@
   <script>
     const PASSCODE = "2026";
     let fontScale = 1;
+    let accessMode = "full"; // full | step
+    let unlockedStepCount = 1;
+    let viewType = "study"; // study | quiz
     let currentUnitIndex = 0;
     let currentLessonIndex = 0;
     let currentSentenceIndex = 0;
     let quizIndex = 0;
     let quizScore = 0;
-    let isQuizMode = false;
     let navigationStack = ["lockScreen"];
 
     const CURRICULUM = [
       {
-        id: "u1",
         emoji: "🛡️",
         title: "Unit 1: Safety",
         arTitle: "الوحدة الأولى: الأمان والسلامة",
         lessons: [
           {
-            title: "Lesson 1: Being Careful & Staying Safe",
+            title: "Lesson 1: Safety at Home",
             sentences: [
               { en: "We should stay safe at home.", ar: "يجب أن نبقى آمنين في المنزل.", words: [{ e: "🏠", en: "home", ar: "منزل" }, { e: "🛡️", en: "safe", ar: "آمن" }] },
               { en: "Be careful when you play.", ar: "كن حذراً عندما تلعب.", words: [{ e: "⚠️", en: "careful", ar: "حذر" }, { e: "🧸", en: "play", ar: "يلعب" }] },
-              { en: "We should follow the safety rules.", ar: "يجب أن نتبع قواعد الأمان.", words: [{ e: "📋", en: "rules", ar: "قواعد" }, { e: "✅", en: "follow", ar: "يتبع" }] },
+              { en: "We should follow the safety rules.", ar: "يجب أن نتبع قواعد الأمان.", words: [{ e: "✅", en: "follow", ar: "يتبع" }, { e: "📋", en: "rules", ar: "قواعد" }] },
               { en: "Don't leave the book on the floor.", ar: "لا تترك الكتاب على الأرضية.", words: [{ e: "📖", en: "book", ar: "كتاب" }, { e: "⬇️", en: "floor", ar: "أرضية" }] },
               { en: "Leaving toys on the floor is dangerous.", ar: "ترك الألعاب على الأرضية أمر خطير.", words: [{ e: "🧸", en: "toys", ar: "ألعاب" }, { e: "🚨", en: "dangerous", ar: "خطير" }] },
-              { en: "In an emergency, you should stay calm.", ar: "في حالة الطوارئ، يجب أن تبقى هادئاً.", words: [{ e: "🚨", en: "emergency", ar: "طوارئ" }, { e: "😌", en: "calm", ar: "هادئ" }] }
+              { en: "In an emergency, you should stay calm.", ar: "في حالة الطوارئ، يجب أن تبقى هادئاً.", words: [{ e: "🆘", en: "emergency", ar: "طوارئ" }, { e: "😌", en: "calm", ar: "هادئ" }] }
             ],
             quiz: [
               { q: "We should stay ____ at home.", opts: ["safe", "dangerous", "floor"], ans: 0 },
               { q: "Leaving toys on the floor is ____.", opts: ["calm", "dangerous", "book"], ans: 1 },
-              { q: "In an ____, you should stay calm.", opts: ["emergency", "toy", "table"], ans: 0 }
+              { q: "In an ____, you should stay calm.", opts: ["emergency", "toy", "rule"], ans: 0 },
+              { q: "Follow the ____ to stay safe.", opts: ["rules", "fire", "floor"], ans: 0 }
             ]
           },
           {
-            title: "Lesson 2: Crossing the Street Safely",
+            title: "Lesson 2: Safety in the Street",
             sentences: [
               { en: "We should stay safe in the street.", ar: "يجب أن نبقى آمنين في الشارع.", words: [{ e: "🛣️", en: "street", ar: "شارع" }, { e: "🛡️", en: "safe", ar: "آمن" }] },
               { en: "I wait for the green light.", ar: "أنتظر الإشارة الخضراء.", words: [{ e: "⏳", en: "wait", ar: "ينتظر" }, { e: "🟢", en: "green light", ar: "إشارة خضراء" }] },
               { en: "Don't talk to strangers.", ar: "لا تتحدث إلى الغرباء.", words: [{ e: "🗣️", en: "talk", ar: "يتحدث" }, { e: "🙋", en: "strangers", ar: "غرباء" }] },
               { en: "Always wear a helmet to protect your head.", ar: "ارتدِ خوذة دائماً لحماية رأسك.", words: [{ e: "⛑️", en: "helmet", ar: "خوذة" }, { e: "🛡️", en: "protect", ar: "يحمي" }] },
-              { en: "I look both ways before crossing.", ar: "أنظر في كلا الاتجاهين قبل العبور.", words: [{ e: "👀", en: "look", ar: "ينظر" }, { e: "🚶", en: "crossing", ar: "العبور" }] },
+              { en: "I look both ways before crossing.", ar: "أنظر في كلا الاتجاهين قبل العبور.", words: [{ e: "👀", en: "look", ar: "ينظر" }, { e: "🚶", en: "cross", ar: "يعبر" }] },
               { en: "Don't run on the street.", ar: "لا تجرِ في الشارع.", words: [{ e: "🏃", en: "run", ar: "يجري" }, { e: "🛣️", en: "street", ar: "شارع" }] }
             ],
             quiz: [
-              { q: "I wait for the ____ light.", opts: ["green", "blue", "black"], ans: 0 },
-              { q: "Don't talk to ____.", opts: ["helmet", "strangers", "light"], ans: 1 },
-              { q: "Always wear a ____ to protect your head.", opts: ["helmet", "street", "run"], ans: 0 }
+              { q: "I wait for the ____ light before I cross.", opts: ["green", "blue", "yellow"], ans: 0 },
+              { q: "Always wear a ____ to protect your head.", opts: ["helmet", "book", "toy"], ans: 0 },
+              { q: "Don't talk to ____ in the street.", opts: ["strangers", "parents", "friends"], ans: 0 },
+              { q: "Don't ____ on the street.", opts: ["run", "wait", "look"], ans: 0 }
             ]
           },
           {
@@ -461,13 +519,13 @@
               { en: "Wear the seat belt in the car.", ar: "ارتدِ حزام الأمان في السيارة.", words: [{ e: "🚗", en: "seat belt", ar: "حزام الأمان" }, { e: "🚙", en: "car", ar: "سيارة" }] },
               { en: "The ambulance takes sick people to the hospital.", ar: "سيارة الإسعاف تأخذ المرضى إلى المستشفى.", words: [{ e: "🚑", en: "ambulance", ar: "سيارة الإسعاف" }, { e: "🏥", en: "hospital", ar: "مستشفى" }] },
               { en: "First aid helps injured people.", ar: "الإسعافات الأولية تساعد المصابين.", words: [{ e: "🩹", en: "first aid", ar: "إسعافات أولية" }, { e: "🤕", en: "injured", ar: "مصاب" }] },
-              { en: "Lina saw some smoke near the stove.", ar: "رأت لينا بعض الدخان بالقرب من الموقد.", words: [{ e: "💨", en: "smoke", ar: "دخان" }, { e: "🔥", en: "stove", ar: "موقد" }] },
-              { en: "Her mom turned off the stove.", ar: "أطفأت أمها الموقد.", words: [{ e: "👩", en: "mom", ar: "أم" }, { e: "🔌", en: "turned off", ar: "أطفأت" }] }
+              { en: "Lina saw some smoke near the stove.", ar: "رأت لينا بعض الدخان بالقرب من الموقد.", words: [{ e: "💨", en: "smoke", ar: "دخان" }, { e: "🔥", en: "stove", ar: "موقد" }] }
             ],
             quiz: [
-              { q: "The ____ keeps us safe.", opts: ["policeman", "stove", "smoke"], ans: 0 },
-              { q: "The ____ takes sick people to the hospital.", opts: ["ambulance", "helmet", "chair"], ans: 0 },
-              { q: "Wear the ____ in the car.", opts: ["seat belt", "bed", "spoon"], ans: 0 }
+              { q: "The ____ keeps us safe.", opts: ["policeman", "smoke", "stove"], ans: 0 },
+              { q: "The ____ takes sick people to the hospital.", opts: ["ambulance", "bike", "boat"], ans: 0 },
+              { q: "Wear the ____ in the car.", opts: ["seat belt", "cap", "hat"], ans: 0 },
+              { q: "____ helps injured people.", opts: ["First aid", "Smoke", "Fire"], ans: 0 }
             ]
           },
           {
@@ -477,36 +535,34 @@
               { en: "You must wear a helmet when riding a bike.", ar: "يجب أن ترتدي خوذة عند ركوب الدراجة.", words: [{ e: "🚲", en: "bike", ar: "دراجة" }, { e: "⛑️", en: "helmet", ar: "خوذة" }] },
               { en: "You mustn't talk to strangers.", ar: "يجب ألا تتحدث مع الغرباء.", words: [{ e: "🚫", en: "mustn't", ar: "لا يجب أن" }, { e: "🙋", en: "strangers", ar: "غرباء" }] },
               { en: "Stop and wait for the green light.", ar: "توقف وانتظر الضوء الأخضر.", words: [{ e: "🛑", en: "stop", ar: "يتوقف" }, { e: "🟢", en: "green light", ar: "الضوء الأخضر" }] },
-              { en: "If there is an emergency, you must call for help.", ar: "إذا حدثت حالة طوارئ، يجب أن تطلب المساعدة.", words: [{ e: "📞", en: "call", ar: "يتصل" }, { e: "🆘", en: "help", ar: "مساعدة" }] },
-              { en: "You mustn't run near the street.", ar: "يجب ألا تجري بالقرب من الشارع.", words: [{ e: "🏃", en: "run", ar: "يجري" }, { e: "🛣️", en: "street", ar: "شارع" }] }
+              { en: "If there is an emergency, you must call for help.", ar: "إذا حدثت حالة طوارئ، يجب أن تطلب المساعدة.", words: [{ e: "📞", en: "call", ar: "يتصل" }, { e: "🆘", en: "help", ar: "مساعدة" }] }
             ],
             quiz: [
-              { q: "Remember, ____ comes first.", opts: ["safety", "cake", "game"], ans: 0 },
-              { q: "You ____ talk to strangers.", opts: ["mustn't", "must", "can"], ans: 0 },
-              { q: "You must wear a helmet when riding a ____.", opts: ["bike", "bed", "cup"], ans: 0 }
+              { q: "Remember, ____ comes first.", opts: ["safety", "game", "toy"], ans: 0 },
+              { q: "You ____ wear a helmet when riding a bike.", opts: ["must", "mustn't", "can't"], ans: 0 },
+              { q: "You ____ talk to strangers.", opts: ["mustn't", "must", "can"], ans: 0 }
             ]
           }
         ]
       },
       {
-        id: "u2",
         emoji: "🥗",
         title: "Unit 2: Food and Health",
         arTitle: "الوحدة الثانية: الطعام والصحة",
         lessons: [
           {
-            title: "Lesson 1: Food, Protein & Energy",
+            title: "Lesson 1: Food for Energy",
             sentences: [
-              { en: "Food gives us energy to play.", ar: "الطعام يمنحنا الطاقة لنلعب.", words: [{ e: "⚡", en: "energy", ar: "طاقة" }, { e: "🍽️", en: "food", ar: "طعام" }] },
+              { en: "Food gives us energy to play.", ar: "الطعام يمنحنا الطاقة لنلعب.", words: [{ e: "🍽️", en: "food", ar: "طعام" }, { e: "⚡", en: "energy", ar: "طاقة" }] },
               { en: "Meat gives us protein.", ar: "اللحم يمنحنا البروتين.", words: [{ e: "🥩", en: "meat", ar: "لحم" }, { e: "💪", en: "protein", ar: "بروتين" }] },
               { en: "Water is very important.", ar: "الماء مهم جداً.", words: [{ e: "💧", en: "water", ar: "ماء" }, { e: "⭐", en: "important", ar: "مهم" }] },
               { en: "Water helps our body work well.", ar: "الماء يساعد جسمنا على العمل جيداً.", words: [{ e: "🧍", en: "body", ar: "جسم" }, { e: "💧", en: "water", ar: "ماء" }] },
-              { en: "I eat fruits and vegetables every day.", ar: "أنا آكل الفواكه والخضروات كل يوم.", words: [{ e: "🍎", en: "fruits", ar: "فواكه" }, { e: "🥦", en: "vegetables", ar: "خضروات" }] },
-              { en: "Fruits and vegetables give us vitamins.", ar: "الفواكه والخضروات تمنحنا الفيتامينات.", words: [{ e: "💊", en: "vitamins", ar: "فيتامينات" }, { e: "🥗", en: "healthy", ar: "صحي" }] }
+              { en: "Fruits and vegetables give us vitamins.", ar: "الفواكه والخضروات تمنحنا الفيتامينات.", words: [{ e: "🍎", en: "fruits", ar: "فواكه" }, { e: "🥦", en: "vegetables", ar: "خضروات" }] }
             ],
             quiz: [
-              { q: "Food gives us ____ to play.", opts: ["energy", "stones", "toys"], ans: 0 },
-              { q: "Meat gives us ____.", opts: ["protein", "sand", "paper"], ans: 0 },
+              { q: "Food gives us ____ to play.", opts: ["energy", "sickness", "toys"], ans: 0 },
+              { q: "Meat gives us ____.", opts: ["protein", "sugar", "water"], ans: 0 },
+              { q: "Fruits and vegetables give us ____.", opts: ["vitamins", "salt", "candy"], ans: 0 },
               { q: "____ helps our body work well.", opts: ["Water", "Candy", "Soda"], ans: 0 }
             ]
           },
@@ -517,13 +573,12 @@
               { en: "Cheese is rich in calcium.", ar: "الجبن غني بالكالسيوم.", words: [{ e: "🧀", en: "cheese", ar: "جبن" }, { e: "💪", en: "calcium", ar: "كالسيوم" }] },
               { en: "Fish helps our brains grow.", ar: "السمك يساعد عقولنا على النمو.", words: [{ e: "🐟", en: "fish", ar: "سمك" }, { e: "🧠", en: "brains", ar: "عقول" }] },
               { en: "Sweets are bad for our teeth.", ar: "الحلويات ضارة بأسناننا.", words: [{ e: "🍬", en: "sweets", ar: "حلويات" }, { e: "🦷", en: "teeth", ar: "أسنان" }] },
-              { en: "Chips are salty snacks.", ar: "رقائق البطاطس وجبات خفيفة مالحة.", words: [{ e: "🍟", en: "chips", ar: "رقائق بطاطس" }, { e: "🧂", en: "salty", ar: "مالح" }] },
-              { en: "I dress myself every morning.", ar: "أرتدي ملابسي بنفسي كل صباح.", words: [{ e: "👕", en: "dress", ar: "يرتدي" }, { e: "🙋", en: "myself", ar: "بنفسي" }] }
+              { en: "I made this cake all by myself.", ar: "صنعت هذه الكعكة بنفسي.", words: [{ e: "🎂", en: "cake", ar: "كعكة" }, { e: "🙋", en: "myself", ar: "بنفسي" }] }
             ],
             quiz: [
               { q: "Milk is good for our ____.", opts: ["bones", "shoes", "cars"], ans: 0 },
               { q: "Sweets are bad for our ____.", opts: ["teeth", "books", "bags"], ans: 0 },
-              { q: "Fish helps our ____ grow.", opts: ["brains", "wheels", "doors"], ans: 0 }
+              { q: "I made this cake all by ____.", opts: ["myself", "himself", "herself"], ans: 0 }
             ]
           },
           {
@@ -536,9 +591,9 @@
               { en: "I take medicine when I am sick.", ar: "أتناول الدواء عندما أكون مريضاً.", words: [{ e: "💊", en: "medicine", ar: "دواء" }, { e: "😴", en: "rest", ar: "يستريح" }] }
             ],
             quiz: [
-              { q: "I wash my ____ before I eat.", opts: ["hands", "shoes", "hats"], ans: 0 },
-              { q: "I stay in bed when I am ____.", opts: ["sick", "tall", "fast"], ans: 0 },
-              { q: "I ____ my room every day.", opts: ["clean", "fly", "swim"], ans: 0 }
+              { q: "I ____ to keep my body healthy.", opts: ["exercise", "sleep", "cry"], ans: 0 },
+              { q: "I stay in bed when I am ____.", opts: ["sick", "clean", "fast"], ans: 0 },
+              { q: "I wash my ____ before I eat.", opts: ["hands", "shoes", "hats"], ans: 0 }
             ]
           },
           {
@@ -546,26 +601,25 @@
             sentences: [
               { en: "I eat yogurt with honey.", ar: "آكل الزبادي بالعسل.", words: [{ e: "🥣", en: "yogurt", ar: "زبادي" }, { e: "🍯", en: "honey", ar: "عسل" }] },
               { en: "I drink some soup when I am hungry.", ar: "أشرب بعض الشوربة عندما أكون جائعاً.", words: [{ e: "🍲", en: "soup", ar: "شوربة" }, { e: "😋", en: "hungry", ar: "جائع" }] },
-              { en: "Lunch is my favorite meal.", ar: "الغداء هو وجبتي المفضلة.", words: [{ e: "🍽️", en: "lunch", ar: "غداء" }, { e: "⭐", en: "favorite", ar: "مفضل" }] },
+              { en: "Lunch is my favorite meal.", ar: "الغداء هو وجبتي المفضلة.", words: [{ e: "🍽️", en: "lunch", ar: "غداء" }, { e: "⭐", en: "meal", ar: "وجبة" }] },
               { en: "I eat dinner with my family.", ar: "أتناول العشاء مع عائلتي.", words: [{ e: "🌙", en: "dinner", ar: "عشاء" }, { e: "👨‍👩‍👧‍👦", en: "family", ar: "عائلة" }] },
-              { en: "I made a healthy menu for today.", ar: "أعددت قائمة طعام صحية لليوم.", words: [{ e: "📜", en: "menu", ar: "قائمة طعام" }, { e: "📅", en: "today", ar: "اليوم" }] }
+              { en: "Youssef eats an apple.", ar: "يوسف يأكل تفاحة.", words: [{ e: "🍎", en: "apple", ar: "تفاحة" }, { e: "👦", en: "eats", ar: "يأكل" }] }
             ],
             quiz: [
-              { q: "I eat yogurt with ____.", opts: ["honey", "sand", "iron"], ans: 0 },
-              { q: "Lunch is my favorite ____.", opts: ["meal", "chair", "bike"], ans: 0 },
-              { q: "I drink some ____ when I am hungry.", opts: ["soup", "soap", "shoe"], ans: 0 }
+              { q: "I eat ____ with honey.", opts: ["yogurt", "meal", "lunch"], ans: 0 },
+              { q: "Lunch is my favorite ____.", opts: ["meal", "breakfast", "dinner"], ans: 0 },
+              { q: "Youssef eats ____ apple.", opts: ["an", "a", "some"], ans: 0 }
             ]
           }
         ]
       },
       {
-        id: "u3",
         emoji: "🦸",
         title: "Unit 3: Heroes Around Us",
         arTitle: "الوحدة الثالثة: أبطال من حولنا",
         lessons: [
           {
-            title: "Lesson 1: Heroes & Firefighter",
+            title: "Lesson 1: My Hero & Firefighter",
             sentences: [
               { en: "A hero is someone who helps others.", ar: "البطل هو شخص يساعد الآخرين.", words: [{ e: "🦸", en: "hero", ar: "بطل" }, { e: "🤝", en: "helps", ar: "يساعد" }] },
               { en: "He is brave and shows courage.", ar: "هو شجاع ويُظهر الشجاعة.", words: [{ e: "🦁", en: "brave", ar: "شجاع" }, { e: "🏅", en: "courage", ar: "شجاعة" }] },
@@ -574,9 +628,9 @@
               { en: "Then, he sprayed water.", ar: "ثم رش الماء.", words: [{ e: "2️⃣", en: "then", ar: "ثم" }, { e: "💦", en: "water", ar: "ماء" }] }
             ],
             quiz: [
-              { q: "Khaled is a brave ____.", opts: ["firefighter", "baker", "farmer"], ans: 0 },
-              { q: "A ____ is someone who helps others.", opts: ["hero", "stone", "cloud"], ans: 0 },
-              { q: "First, he climbed the ____.", opts: ["ladder", "bed", "cup"], ans: 0 }
+              { q: "A ____ is someone who helps others.", opts: ["hero", "strong", "smart"], ans: 0 },
+              { q: "Khaled is a brave ____.", opts: ["firefighter", "doctor", "teacher"], ans: 0 },
+              { q: "____, he climbed the ladder. Then, he sprayed water.", opts: ["First", "Finally", "Yesterday"], ans: 0 }
             ]
           },
           {
@@ -589,13 +643,13 @@
               { en: "The nurse is helpful.", ar: "الممرضة متعاونة.", words: [{ e: "👩‍⚕️", en: "nurse", ar: "ممرضة" }, { e: "🤝", en: "helpful", ar: "متعاون" }] }
             ],
             quiz: [
-              { q: "The doctor helps sick ____.", opts: ["patients", "trees", "cars"], ans: 0 },
-              { q: "The nurse is very ____.", opts: ["helpful", "angry", "heavy"], ans: 0 },
-              { q: "The police officer keeps the city ____.", opts: ["safe", "wet", "cold"], ans: 0 }
+              { q: "The doctor wears a ____.", opts: ["uniform", "hat", "helmet"], ans: 0 },
+              { q: "The doctor works with a ____.", opts: ["team", "pilot", "teacher"], ans: 0 },
+              { q: "The nurse is very ____.", opts: ["helpful", "funny", "shy"], ans: 0 }
             ]
           },
           {
-            title: "Lesson 3: Good Values & Hero Stories",
+            title: "Lesson 3: Hero Stories",
             sentences: [
               { en: "Honest means telling the truth.", ar: "الأمين يعني قول الحقيقة.", words: [{ e: "💎", en: "honest", ar: "صادق" }, { e: "✅", en: "truth", ar: "الحقيقة" }] },
               { en: "Support means to help someone.", ar: "الدعم يعني مساعدة شخص ما.", words: [{ e: "🤝", en: "support", ar: "يدعم" }, { e: "❤️", en: "care", ar: "يهتم" }] },
@@ -603,9 +657,9 @@
               { en: "She gave food and clothes to poor families.", ar: "أعطت طعاماً وملابس للأسر الفقيرة.", words: [{ e: "🍞", en: "food", ar: "طعام" }, { e: "👕", en: "clothes", ar: "ملابس" }] }
             ],
             quiz: [
-              { q: "____ means telling the truth.", opts: ["Honest", "Sleep", "Jump"], ans: 0 },
-              { q: "____ means to help someone.", opts: ["Support", "Break", "Hide"], ans: 0 },
-              { q: "She gave food and ____ to poor families.", opts: ["clothes", "stones", "sand"], ans: 0 }
+              { q: "____ means telling the truth.", opts: ["Honest", "Courage", "Support"], ans: 0 },
+              { q: "____ means to help someone.", opts: ["Support", "Honest", "Leader"], ans: 0 },
+              { q: "A ____ is a person who shows others what to do.", opts: ["leader", "player", "footballer"], ans: 0 }
             ]
           },
           {
@@ -618,15 +672,14 @@
               { en: "We should respect heroes.", ar: "يجب أن نحترم الأبطال.", words: [{ e: "🙏", en: "respect", ar: "يحترم" }, { e: "🦸", en: "heroes", ar: "أبطال" }] }
             ],
             quiz: [
-              { q: "She won a gold ____.", opts: ["medal", "book", "cup"], ans: 0 },
-              { q: "Hard work brings ____.", opts: ["success", "rain", "dust"], ans: 0 },
-              { q: "We should ____ our heroes.", opts: ["respect", "break", "forget"], ans: 0 }
+              { q: "An ____ runs fast in the race.", opts: ["athlete", "medal", "event"], ans: 0 },
+              { q: "The athlete won a gold ____.", opts: ["medal", "train", "respect"], ans: 0 },
+              { q: "We ____ our teachers and classmates.", opts: ["respect", "sleep", "cook"], ans: 0 }
             ]
           }
         ]
       },
       {
-        id: "u4",
         emoji: "💻",
         title: "Unit 4: Living with Technology",
         arTitle: "الوحدة الرابعة: التكنولوجيا في حياتنا",
@@ -640,9 +693,9 @@
               { en: "The robot can clean the floor.", ar: "الروبوت يستطيع تنظيف الأرضية.", words: [{ e: "🤖", en: "robot", ar: "روبوت" }, { e: "🧹", en: "clean", ar: "ينظف" }] }
             ],
             quiz: [
-              { q: "I use my ____ to talk to friends.", opts: ["phone", "spoon", "tree"], ans: 0 },
-              { q: "The ____ can clean the floor.", opts: ["robot", "cloud", "fish"], ans: 0 },
-              { q: "I use the computer for ____.", opts: ["schoolwork", "swimming", "sleeping"], ans: 0 }
+              { q: "I use my ____ to talk to friends.", opts: ["phone", "TV", "e-book"], ans: 0 },
+              { q: "The ____ can clean the floor.", opts: ["robot", "computer", "tablet"], ans: 0 },
+              { q: "I have a phone, ____ I don't have a tablet.", opts: ["but", "and", "or"], ans: 0 }
             ]
           },
           {
@@ -654,9 +707,9 @@
               { en: "I download new games on my tablet.", ar: "أُحمّل ألعاباً جديدة على التابلت.", words: [{ e: "⬇️", en: "download", ar: "يُحمل" }, { e: "🎮", en: "games", ar: "ألعاب" }] }
             ],
             quiz: [
-              { q: "I ____ for information on the internet.", opts: ["search", "sleep", "eat"], ans: 0 },
-              { q: "My ____ takes clear photos.", opts: ["camera", "shoe", "plate"], ans: 0 },
-              { q: "I use ____ to learn English.", opts: ["apps", "rocks", "beds"], ans: 0 }
+              { q: "I ____ for information on the internet.", opts: ["search", "play", "download"], ans: 0 },
+              { q: "My ____ takes clear photos.", opts: ["camera", "emails", "internet"], ans: 0 },
+              { q: "I use ____ to learn English.", opts: ["apps", "camera", "search"], ans: 0 }
             ]
           },
           {
@@ -669,9 +722,9 @@
               { en: "I won't share my password with strangers.", ar: "لن أشارك كلمة مروري مع الغرباء.", words: [{ e: "🚫", en: "won't", ar: "لن" }, { e: "🔒", en: "private", ar: "خاص" }] }
             ],
             quiz: [
-              { q: "Press the power ____ to turn on a device.", opts: ["button", "apple", "river"], ans: 0 },
-              { q: "A ____ can harm your computer.", opts: ["virus", "flower", "bird"], ans: 0 },
-              { q: "I ____ share my password with strangers.", opts: ["won't", "do", "am"], ans: 0 }
+              { q: "Press the power ____ to turn on a device.", opts: ["button", "virus", "keyboard"], ans: 0 },
+              { q: "A ____ protects online accounts.", opts: ["password", "virus", "screen"], ans: 0 },
+              { q: "I ____ share my password with strangers.", opts: ["won't", "will", "am"], ans: 0 }
             ]
           },
           {
@@ -683,15 +736,14 @@
               { en: "Technology is fast, but family is the best.", ar: "التكنولوجيا سريعة، لكن العائلة هي الأفضل.", words: [{ e: "⚡", en: "fast", ar: "سريع" }, { e: "❤️", en: "family", ar: "عائلة" }] }
             ],
             quiz: [
-              { q: "A ____ can take photos from the sky.", opts: ["drone", "bed", "spoon"], ans: 0 },
-              { q: "My ____ turns on the lights.", opts: ["smart home", "fish", "ball"], ans: 0 },
-              { q: "Technology is fast, but ____ is the best.", opts: ["family", "sand", "rock"], ans: 0 }
+              { q: "A ____ can take photos from the sky.", opts: ["drone", "screen", "smart home"], ans: 0 },
+              { q: "The ____ turns the lights on when it gets dark.", opts: ["smart home", "drone", "screen"], ans: 0 },
+              { q: "In a smart home, things can work with ____.", opts: ["your voice", "your hands", "your feet"], ans: 0 }
             ]
           }
         ]
       },
       {
-        id: "u5",
         emoji: "🐾",
         title: "Unit 5: Animals and Habitats",
         arTitle: "الوحدة الخامسة: الحيوانات والمواطن البيئية",
@@ -705,9 +757,9 @@
               { en: "A forest has tall trees and fresh water.", ar: "الغابة بها أشجار طويلة ومياه عذبة.", words: [{ e: "🌲", en: "forest", ar: "غابة" }, { e: "💧", en: "fresh", ar: "عذب" }] }
             ],
             quiz: [
-              { q: "A ____ is where animals live.", opts: ["habitat", "chair", "pen"], ans: 0 },
+              { q: "A ____ is where animals live.", opts: ["habitat", "wild", "lizard"], ans: 0 },
               { q: "____ live in the desert.", opts: ["Lizards", "Whales", "Dolphins"], ans: 0 },
-              { q: "The ocean is big and ____.", opts: ["salty", "dry", "sandy"], ans: 0 }
+              { q: "The ocean is big and ____.", opts: ["salty", "fresh", "wild"], ans: 0 }
             ]
           },
           {
@@ -719,9 +771,9 @@
               { en: "A horse has a tail to push away flies.", ar: "الحصان لديه ذيل لطرد الذباب.", words: [{ e: "🐎", en: "horse", ar: "حصان" }, { e: "🐴", en: "hoof", ar: "حافر" }] }
             ],
             quiz: [
-              { q: "Birds have ____ to help them fly.", opts: ["feathers", "horns", "wheels"], ans: 0 },
-              { q: "A horse walks on a ____.", opts: ["hoof", "wing", "fin"], ans: 0 },
-              { q: "A bird's home is a ____.", opts: ["nest", "car", "box"], ans: 0 }
+              { q: "Birds have ____ to help them fly.", opts: ["feathers", "claws", "fur"], ans: 0 },
+              { q: "A horse walks on a ____.", opts: ["hoof", "paw", "nest"], ans: 0 },
+              { q: "A bird's home is a ____.", opts: ["nest", "cave", "tail"], ans: 0 }
             ]
           },
           {
@@ -733,8 +785,8 @@
               { en: "Animals need food, water, and shelter to survive.", ar: "الحيوانات تحتاج الطعام والماء والمأوى للبقاء.", words: [{ e: "🏡", en: "shelter", ar: "مأوى" }, { e: "❤️", en: "survive", ar: "يبقى حياً" }] }
             ],
             quiz: [
-              { q: "A ____ is a safe place where animals stay.", opts: ["shelter", "storm", "cloud"], ans: 0 },
-              { q: "A snake can ____ on the ground.", opts: ["crawl", "fly", "sing"], ans: 0 },
+              { q: "A ____ is a safe place where animals stay.", opts: ["shelter", "storm", "bear"], ans: 0 },
+              { q: "A snake can ____ on the ground.", opts: ["crawl", "swim", "fly"], ans: 0 },
               { q: "A fish ____ fly.", opts: ["can't", "can", "is"], ans: 0 }
             ]
           },
@@ -747,9 +799,9 @@
               { en: "When we protect nature, we help animals survive.", ar: "عندما نحمي الطبيعة، نساعد الحيوانات على البقاء.", words: [{ e: "🛡️", en: "protect", ar: "يحمي" }, { e: "🐾", en: "animals", ar: "حيوانات" }] }
             ],
             quiz: [
-              { q: "We all ____ the Earth with animals.", opts: ["share", "break", "hide"], ans: 0 },
-              { q: "We mustn't throw ____ in the forest.", opts: ["trash", "water", "seeds"], ans: 0 },
-              { q: "We should be ____ to nature.", opts: ["kind", "angry", "noisy"], ans: 0 }
+              { q: "We all ____ the Earth with animals.", opts: ["share", "shake", "throw"], ans: 0 },
+              { q: "We mustn't throw ____ in the forest.", opts: ["trash", "water", "trees"], ans: 0 },
+              { q: "When we protect nature, we help animals ____.", opts: ["survive", "shake", "respect"], ans: 0 }
             ]
           }
         ]
@@ -811,7 +863,7 @@
     }
 
     function showScreen(screenId, push = true) {
-      ["lockScreen", "homeScreen", "lessonScreen"].forEach((id) => {
+      ["lockScreen", "setupScreen", "homeScreen", "lessonScreen"].forEach((id) => {
         document.getElementById(id).classList.toggle("hidden", id !== screenId);
       });
       if (push && navigationStack[navigationStack.length - 1] !== screenId) {
@@ -820,15 +872,11 @@
     }
 
     function handleBack() {
-      if (isQuizMode) {
-        isQuizMode = false;
-        renderLessonView();
-        return;
-      }
       if (navigationStack.length > 1) {
         navigationStack.pop();
         const prev = navigationStack[navigationStack.length - 1];
         showScreen(prev, false);
+        if (prev === "homeScreen") renderUnits();
       }
     }
 
@@ -837,26 +885,48 @@
       if (val === PASSCODE) {
         document.getElementById("pinError").classList.add("hidden");
         playFeedbackSound(true);
-        renderUnits();
-        showScreen("homeScreen");
+        showScreen("setupScreen");
       } else {
         document.getElementById("pinError").classList.remove("hidden");
         playFeedbackSound(false);
       }
     }
 
+    function selectAccessMode(mode) {
+      accessMode = mode;
+      document.getElementById("accessBadge").textContent =
+        mode === "full" ? "الوضع: المنهج مفتوح بالكامل" : "الوضع: درس بدرس بالترتيب";
+      renderUnits();
+      showScreen("homeScreen");
+    }
+
+    function getGlobalLessonNumber(uIdx, lIdx) {
+      let count = 0;
+      for (let i = 0; i < uIdx; i++) count += CURRICULUM[i].lessons.length;
+      return count + lIdx + 1;
+    }
+
     function renderUnits() {
       const grid = document.getElementById("unitsGrid");
       grid.innerHTML = "";
       CURRICULUM.forEach((unit, uIdx) => {
+        const firstLessonNum = getGlobalLessonNumber(uIdx, 0);
+        const locked = accessMode === "step" && firstLessonNum > unlockedStepCount;
         const card = document.createElement("div");
         card.className = "unit-card";
+        card.style.opacity = locked ? "0.55" : "1";
         card.innerHTML = `
-          <span class="unit-emoji">${unit.emoji}</span>
-          <div style="font-size: 1.2rem; font-weight: 800; color: var(--primary-dark); direction: ltr; text-align: left;">${unit.title}</div>
-          <div style="font-size: 1rem; color: var(--muted); font-weight: 700; margin-top: 4px;">${unit.arTitle}</div>
+          <div style="font-size: 2.3rem; margin-bottom: 6px;">${locked ? "🔒" : unit.emoji}</div>
+          <div style="font-size: 1.2rem; font-weight: 900; color: var(--primary-dark); direction: ltr; text-align: left;">${unit.title}</div>
+          <div style="font-size: 1rem; color: var(--muted); font-weight: 800; margin-top: 4px;">${unit.arTitle}</div>
         `;
-        card.onclick = () => openUnit(uIdx);
+        card.onclick = () => {
+          if (locked) {
+            playFeedbackSound(false);
+            return;
+          }
+          openUnit(uIdx);
+        };
         grid.appendChild(card);
       });
     }
@@ -865,8 +935,18 @@
       currentUnitIndex = uIdx;
       currentLessonIndex = 0;
       currentSentenceIndex = 0;
-      isQuizMode = false;
+      quizIndex = 0;
+      quizScore = 0;
       showScreen("lessonScreen");
+      renderLessonView();
+    }
+
+    function setViewType(type) {
+      viewType = type;
+      document.getElementById("btnStudyOnly").classList.toggle("active", type === "study");
+      document.getElementById("btnQuizOnly").classList.toggle("active", type === "quiz");
+      quizIndex = 0;
+      quizScore = 0;
       renderLessonView();
     }
 
@@ -878,10 +958,16 @@
       const tabsEl = document.getElementById("lessonTabs");
       tabsEl.innerHTML = "";
       unit.lessons.forEach((les, idx) => {
+        const gNum = getGlobalLessonNumber(currentUnitIndex, idx);
+        const isLocked = accessMode === "step" && gNum > unlockedStepCount;
         const btn = document.createElement("button");
         btn.className = `tab-btn ${idx === currentLessonIndex ? "active" : ""}`;
-        btn.textContent = les.title;
+        btn.textContent = isLocked ? `🔒 ${les.title}` : les.title;
         btn.onclick = () => {
+          if (isLocked) {
+            playFeedbackSound(false);
+            return;
+          }
           currentLessonIndex = idx;
           currentSentenceIndex = 0;
           quizIndex = 0;
@@ -893,17 +979,14 @@
 
       const studyView = document.getElementById("studyView");
       const quizView = document.getElementById("quizView");
-      const toggleBtn = document.getElementById("modeToggleBtn");
 
-      if (!isQuizMode) {
+      if (viewType === "study") {
         studyView.classList.remove("hidden");
         quizView.classList.add("hidden");
-        toggleBtn.textContent = "أسئلة الدرس المباشرة";
         renderSentence(lesson);
       } else {
         studyView.classList.add("hidden");
         quizView.classList.remove("hidden");
-        toggleBtn.textContent = "العودة إلى جمل الدرس";
         renderQuiz(lesson);
       }
     }
@@ -912,22 +995,23 @@
       const item = lesson.sentences[currentSentenceIndex];
       document.getElementById("lessonSubTitle").textContent = lesson.title;
       document.getElementById("sentenceCounter").textContent = `جملة ${currentSentenceIndex + 1} من ${lesson.sentences.length}`;
+
+      const pairBox = document.getElementById("wordsPairBox");
+      pairBox.innerHTML = "";
+      item.words.forEach((w) => {
+        const card = document.createElement("div");
+        card.className = "word-card";
+        card.innerHTML = `
+          <span class="word-emoji">${w.e}</span>
+          <span class="word-en">${w.en}</span>
+          <span class="word-ar">${w.ar}</span>
+        `;
+        card.onclick = () => speakEnglish(w.en);
+        pairBox.appendChild(card);
+      });
+
       document.getElementById("sentenceEn").textContent = item.en;
       document.getElementById("sentenceAr").textContent = item.ar;
-
-      const wordsRow = document.getElementById("keyWordsRow");
-      wordsRow.innerHTML = "";
-      item.words.forEach((w) => {
-        const chip = document.createElement("div");
-        chip.className = "word-chip";
-        chip.innerHTML = `
-          <span class="chip-emoji">${w.e}</span>
-          <span class="chip-en">${w.en}</span>
-          <span class="chip-ar">${w.ar}</span>
-        `;
-        chip.onclick = () => speakEnglish(w.en);
-        wordsRow.appendChild(chip);
-      });
     }
 
     function speakCurrentSentence() {
@@ -947,30 +1031,27 @@
       renderSentence(CURRICULUM[currentUnitIndex].lessons[currentLessonIndex]);
     }
 
-    function toggleMode() {
-      isQuizMode = !isQuizMode;
-      quizIndex = 0;
-      quizScore = 0;
-      renderLessonView();
-    }
-
     function renderQuiz(lesson) {
       const box = document.getElementById("quizQuestionBox");
       const total = lesson.quiz.length;
       document.getElementById("quizScore").textContent = `الدرجة: ${quizScore} / ${total}`;
 
       if (quizIndex >= total) {
+        const currentGlobal = getGlobalLessonNumber(currentUnitIndex, currentLessonIndex);
+        if (accessMode === "step" && currentGlobal >= unlockedStepCount) {
+          unlockedStepCount = currentGlobal + 1;
+        }
         const shareText = `نتيجتي في تطبيق الصف الثالث الابتدائي (${lesson.title}): ${quizScore} من ${total} — مستر أحمد سلامة`;
         box.innerHTML = `
-          <div style="text-align: center; padding: 16px;">
-            <div style="font-size: 2.5rem;">🎉</div>
+          <div style="text-align: center; padding: 14px;">
+            <div style="font-size: 2.6rem;">🎉</div>
             <h3>أحسنت! أنهيت أسئلة الدرس</h3>
-            <p style="font-size: 1.3rem; font-weight: 800; color: var(--primary-dark);">الدرجة النهائية: ${quizScore} من ${total}</p>
+            <p style="font-size: 1.35rem; font-weight: 900; color: var(--primary-dark);">الدرجة: ${quizScore} من ${total}</p>
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
-              <button class="secondary-btn" onclick="copyResult('${shareText.replace(/'/g, "\'")}')">📋 نسخ النتيجة للمشاركة</button>
+              <button class="filter-btn active" onclick="copyResult('${shareText.replace(/'/g, "\'")}')">📋 نسخ النتيجة</button>
               <button class="back-btn" onclick="restartQuiz()">إعادة الأسئلة</button>
             </div>
-            <div id="copyMsg" class="feedback ok hidden" style="margin-top: 12px;">تم نسخ النتيجة بنجاح!</div>
+            <div id="copyMsg" class="feedback ok hidden" style="margin-top: 10px;">تم نسخ النتيجة بنجاح!</div>
           </div>
         `;
         return;
@@ -979,7 +1060,7 @@
       const qItem = lesson.quiz[quizIndex];
       document.getElementById("quizCounter").textContent = `سؤال ${quizIndex + 1} من ${total}`;
       box.innerHTML = `
-        <div style="direction: ltr; text-align: left; font-size: calc(1.35rem * var(--font-scale, 1)); font-weight: 800; margin-bottom: 14px;" onclick="speakEnglish('${qItem.q.replace("____", "blank")}')">
+        <div style="direction: ltr; text-align: left; font-size: calc(1.35rem * var(--font-scale)); font-weight: 900; margin-bottom: 14px; cursor: pointer;" onclick="speakEnglish('${qItem.q.replace("____", "blank")}')">
           ${qItem.q} 🔊
         </div>
         <div id="optsWrap"></div>
