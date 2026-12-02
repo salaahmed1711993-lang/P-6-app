@@ -426,7 +426,7 @@
       margin-bottom: 6px;
     }
     .word-en {
-      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      font-size: clamp(1.25rem, 3.1vw, 1.62rem);
       font-weight: 800;
       color: #1e3a8a;
       margin-bottom: 2px;
@@ -451,7 +451,7 @@
       gap: 8px;
     }
     .sentence-en-text {
-      font-size: clamp(1.08rem, 2.6vw, 1.38rem);
+      font-size: clamp(1.28rem, 3.2vw, 1.65rem);
       font-weight: 800;
       color: #0f172a;
       line-height: 1.35;
@@ -541,7 +541,7 @@
       border-radius: 14px;
       padding: clamp(10px, 1.6vh, 15px);
       text-align: center;
-      font-size: clamp(0.98rem, 2.2vw, 1.2rem);
+      font-size: clamp(1.16rem, 2.7vw, 1.45rem);
       font-weight: 700;
       color: #0f172a;
       min-height: 58px;
@@ -562,8 +562,8 @@
       background: #fff;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
-      padding: clamp(9px, 1.5vh, 13px) 10px;
-      font-size: clamp(0.9rem, 1.95vw, 1.06rem);
+      padding: clamp(10px, 1.6vh, 14px) 12px;
+      font-size: clamp(1.08rem, 2.4vw, 1.28rem);
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
@@ -609,9 +609,9 @@
       background: #2563eb;
       color: #fff;
       border: none;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 10px;
-      font-size: clamp(0.88rem, 1.95vw, 1.02rem);
+      font-size: clamp(1.06rem, 2.4vw, 1.25rem);
       font-weight: 600;
       cursor: pointer;
     }
@@ -620,9 +620,9 @@
       background: #0f172a;
       color: #fff;
       border: none;
-      padding: 5px 11px;
+      padding: 6px 13px;
       border-radius: 8px;
-      font-size: clamp(0.88rem, 1.95vw, 1.02rem);
+      font-size: clamp(1.06rem, 2.4vw, 1.25rem);
       font-weight: 600;
       cursor: pointer;
     }
@@ -644,8 +644,8 @@
       background: #fff;
       border: 2px solid #cbd5e1;
       border-radius: 10px;
-      padding: clamp(7px, 1.2vh, 11px) 6px;
-      font-size: clamp(0.8rem, 1.75vw, 0.95rem);
+      padding: clamp(8px, 1.3vh, 12px) 8px;
+      font-size: clamp(0.96rem, 2.15vw, 1.15rem);
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -1584,21 +1584,31 @@
         return;
       }
       quizSession.answered = true;
-      document.getElementById("checkReorderBtn").disabled = true;
-      const userSent = reorderSelection.map(x => x.word).join(" ").trim();
-      const normalize = s => s.replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+      const checkBtn = document.getElementById("checkReorderBtn");
+      if (checkBtn) checkBtn.disabled = true;
       const fb = document.getElementById("feedbackMsg");
-      if (normalize(userSent) === normalize(correctSentence)) {
-        quizSession.score++;
-        playTone("correct");
-        fb.style.color = "#16a34a";
-        fb.textContent = "ممتاز! ترتيب صحيح 💯";
-      } else {
-        playTone("wrong");
-        fb.style.color = "#dc2626";
-        fb.textContent = `الصحيح: ${correctSentence}`;
+      try {
+        const userSent = reorderSelection.map(x => x.word).join(" ").trim();
+        const normalize = s => String(s || "").replace(/[’']/g, "'").replace(/[.?!,;:"()]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+        if (normalize(userSent) === normalize(correctSentence)) {
+          quizSession.score++;
+          playTone("correct");
+          if (fb) {
+            fb.style.color = "#16a34a";
+            fb.textContent = "ممتاز! ترتيب صحيح 💯";
+          }
+        } else {
+          playTone("wrong");
+          if (fb) {
+            fb.style.color = "#dc2626";
+            fb.textContent = `الصحيح: ${correctSentence}`;
+          }
+        }
+      } catch (e) {
+        console.error(e);
       }
-      document.getElementById("nextBtn").disabled = false;
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) nextBtn.disabled = false;
     }
 
     function selectMatchLeft(idx) {
@@ -1642,6 +1652,7 @@
     }
 
     function nextQuestion() {
+      if (!quizSession) return;
       if (quizSession.index + 1 < quizSession.questions.length) {
         quizSession.index++;
         renderQuizQuestion(document.getElementById("mainArea"));
@@ -1705,7 +1716,7 @@
             <span>${score} / ${total}</span>
           </div>
           <h2>${passed ? "عمل رائع ومميز! 🏆" : "حاول مرة أخرى 💪"}</h2>
-          <div style="font-weight:700; color:#334155;">الطالب: ${appState.studentName} • ${quizSession.title}</div>
+          <div style="font-weight:700; color:#334155; direction:rtl;">الطالب: ${appState.studentName} • <span dir="auto">${quizSession.title}</span></div>
           ${statusHtml}
           <div class="share-actions">
             <button class="share-btn share-text-btn" onclick="shareResultText()">مشاركة النتيجة نصياً 📤</button>
