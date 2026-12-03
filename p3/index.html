@@ -1127,7 +1127,7 @@
     const STORAGE_KEY = "mr_ahmed_p3_t2_clean_v6";
     let appState = {
       studentName: "",
-      studentGender: "boy", // "boy" or "girl"
+      studentGender: "boy",
       accessCode: "",
       studyMode: "",
       darkMode: false,
@@ -1383,7 +1383,6 @@
       document.querySelectorAll(".speaking-pulse").forEach(el => el.classList.remove("speaking-pulse"));
     }
 
-    // 1st click = normal clear rate (0.75), 2nd click = slow rate (0.5) + subtle visual pulse on target element
     function speakDualSpeed(key, text, forceRate = null, onEndCallback = null, pulseElId = null) {
       if (!('speechSynthesis' in window)) {
         showToast("⚠️ يرجى فتح التطبيق في متصفح Chrome لتشغيل النطق الصوتي.");
@@ -1449,7 +1448,7 @@
       activeModalId = modalId;
       const el = document.getElementById(modalId);
       if (el) el.classList.add("show");
-      try { history.pushState({ modal: modalId }, "", ""); } catch (e) {}
+      try { history.pushState({ appGuard: true, modal: modalId, depth: navStack.length }, "", ""); } catch (e) {}
     }
 
     function closeAllModalsDOM() {
@@ -1461,17 +1460,20 @@
     }
 
     function closeActiveModal() {
-      if (activeModalId) {
-        closeAllModalsDOM();
-        try { history.back(); } catch (e) {}
+      const wasExit = (activeModalId === "exitConfirmModal");
+      closeAllModalsDOM();
+      if (wasExit) {
+        try { history.pushState({ appGuard: true, depth: navStack.length }, "", ""); } catch (e) {}
       }
     }
 
     let tempEditGender = "boy";
     function selectEditGender(g) {
       tempEditGender = g;
-      document.getElementById("editGenderBoy").classList.toggle("active", g === "boy");
-      document.getElementById("editGenderGirl").classList.toggle("active", g === "girl");
+      const bBtn = document.getElementById("editGenderBoy");
+      const gBtn = document.getElementById("editGenderGirl");
+      if (bBtn) bBtn.classList.toggle("active", g === "boy");
+      if (gBtn) gBtn.classList.toggle("active", g === "girl");
     }
 
     function openEditNameModal() {
@@ -1490,7 +1492,7 @@
       appState.studentGender = tempEditGender;
       saveState();
       updateHeaderUI();
-      closeActiveModal();
+      closeAllModalsDOM();
       showToast("✅ تم حفظ التعديل بنجاح يا " + val);
       render();
     }
@@ -1508,15 +1510,27 @@
       updateHeaderUI();
       closeAllModalsDOM();
       navStack = [{ view: "units" }];
+      try { history.pushState({ appGuard: true, depth: 1 }, "", ""); } catch (e) {}
       render();
       showToast("🔄 تم تصفير التقدم بنجاح! ابدأ رحلتك من جديد.");
     }
 
     function confirmExitApp() {
+      stopAutoPlay();
+      clearQuizTimer();
       closeAllModalsDOM();
-      try { window.close(); } catch (e) {}
-      showToast("👋 يمكنك الآن إغلاق التطبيق أو الضغط على رجوع مرة أخرى.");
-      try { history.go(-2); } catch (e) {}
+      try {
+        window.open('', '_self');
+        window.close();
+      } catch (e) {}
+      document.body.innerHTML = `
+        <div style="height:100dvh; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; direction:rtl; background:#0f172a; color:#fff; padding:24px; gap:16px;">
+          <div style="font-size:3rem;">👋</div>
+          <h2 style="font-size:1.5rem; font-weight:800;">تم إغلاق التطبيق</h2>
+          <p style="color:#cbd5e1; max-width:360px; line-height:1.6;">يمكنك إغلاق نافذة المتصفح الآن، أو الضغط على الزر بالأسفل للعودة إلى التطبيق.</p>
+          <button onclick="location.reload()" style="background:#2563eb; color:#fff; border:none; padding:12px 26px; border-radius:12px; font-size:1rem; font-weight:800; cursor:pointer;">إعادة فتح التطبيق 🔄</button>
+        </div>
+      `;
     }
 
     function openStatsModal() {
@@ -1533,7 +1547,7 @@
       document.getElementById("statsModalBody").innerHTML = `
         <div class="modal-top-bar">
           <strong style="color:#2563eb;">🏅 لوحة الشرف والإنجازات</strong>
-          <button class="modal-close-x" onclick="closeActiveModal()">إغلاق ✕</button>
+          <button class="modal-close-x" onclick="closeAllModalsDOM()">إغلاق ✕</button>
         </div>
         <p>${studentLabel}: <strong>${appState.studentName}</strong></p>
         <div style="display:flex; justify-content:space-around; background:var(--surface); padding:12px; border-radius:14px; border:1.5px solid var(--border); margin-bottom:12px;">
@@ -1550,9 +1564,9 @@
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
           <button class="nav-step-btn" style="background:#2563eb;" onclick="closeAllModalsDOM(); switchToModeSelect();">تغيير النظام 🔄</button>
-          <button class="nav-step-btn" style="background:#dc2626;" onclick="closeAllModalsDOM(); openModal('resetConfirmModal');">تصفير التقدم 🗑️</button>
+          <button class="nav-step-btn" style="background:#dc2626;" onclick="openModal('resetConfirmModal');">تصفير التقدم 🗑️</button>
         </div>
-        <button class="cta-btn" style="margin-top:8px;" onclick="closeActiveModal()">إغلاق ✓</button>
+        <button class="cta-btn" style="margin-top:8px;" onclick="closeAllModalsDOM()">إغلاق ✓</button>
       `;
       openModal("statsModal");
     }
@@ -1570,11 +1584,11 @@
       document.getElementById("statsModalBody").innerHTML = `
         <div class="modal-top-bar">
           <strong style="color:#2563eb;">📋 ملخص الدرس السريع</strong>
-          <button class="modal-close-x" onclick="closeActiveModal()">إغلاق ✕</button>
+          <button class="modal-close-x" onclick="closeAllModalsDOM()">إغلاق ✕</button>
         </div>
         <p>${lesson.arTitle}</p>
         <div style="margin-bottom:12px;">${rows}</div>
-        <button class="cta-btn" onclick="closeActiveModal()">إغلاق ✓</button>
+        <button class="cta-btn" onclick="closeAllModalsDOM()">إغلاق ✓</button>
       `;
       openModal("statsModal");
     }
@@ -1607,21 +1621,26 @@
       }
     }
 
+    function pushNavHistory() {
+      try { history.pushState({ appGuard: true, depth: navStack.length }, "", ""); } catch (e) {}
+    }
+
     function navigate(route, push = true) {
       stopAutoPlay();
       clearQuizTimer();
+      closeAllModalsDOM();
       navStack.push(route);
-      if (push) {
-        try { history.pushState({ idx: navStack.length - 1 }, "", ""); } catch (e) {}
-      }
+      if (push) pushNavHistory();
       render();
     }
 
-    function goBack() {
+    function handleStepBack() {
       stopAutoPlay();
       clearQuizTimer();
       if (activeModalId) {
-        closeActiveModal();
+        const wasExit = (activeModalId === "exitConfirmModal");
+        closeAllModalsDOM();
+        if (wasExit) pushNavHistory();
         return;
       }
       if (navStack.length > 1) {
@@ -1632,27 +1651,20 @@
       }
     }
 
+    function goBack() {
+      handleStepBack();
+    }
+
     window.addEventListener("popstate", () => {
-      stopAutoPlay();
-      clearQuizTimer();
-      if (activeModalId) {
-        closeAllModalsDOM();
-        return;
-      }
-      if (navStack.length > 1) {
-        navStack.pop();
-        render();
-        try { history.pushState({ idx: navStack.length - 1 }, "", ""); } catch (e) {}
-      } else {
-        openModal("exitConfirmModal");
-      }
+      handleStepBack();
     });
 
     function switchToModeSelect() {
       stopAutoPlay();
       clearQuizTimer();
+      closeAllModalsDOM();
       navStack = [{ view: "modeSelect" }];
-      try { history.pushState({ idx: 0 }, "", ""); } catch (e) {}
+      pushNavHistory();
       render();
     }
 
@@ -1885,7 +1897,7 @@
     }
 
     function render() {
-      const current = navStack[navStack.length - 1];
+      const current = navStack[navStack.length - 1] || { view: "login" };
       const main = document.getElementById("mainArea");
       const backBtn = document.getElementById("globalBackBtn");
       const uBar = document.getElementById("unifiedBar");
@@ -1998,7 +2010,7 @@
       updateStreak();
       saveState();
       updateHeaderUI();
-      try { history.pushState({ idx: 0 }, "", ""); } catch (e) {}
+      try { history.pushState({ appGuard: true, depth: 0 }, "", ""); } catch (e) {}
       navigate({ view: "modeSelect" });
     }
 
@@ -2677,11 +2689,11 @@
       document.getElementById("statsModalBody").innerHTML = `
         <div class="modal-top-bar">
           <strong style="color:#dc2626;">🔍 مراجعة أخطاء الاختبار (${list.length})</strong>
-          <button class="modal-close-x" onclick="closeActiveModal()">إغلاق ✕</button>
+          <button class="modal-close-x" onclick="closeAllModalsDOM()">إغلاق ✕</button>
         </div>
         <p>${gText("راجع إجاباتك وقارنها بالإجابة الصحيحة:", "راجعي إجاباتكِ وقارنيها بالإجابة الصحيحة:")}</p>
         <div style="margin-bottom:12px;">${rows}</div>
-        <button class="cta-btn" onclick="closeActiveModal()">إغلاق ✓</button>
+        <button class="cta-btn" onclick="closeAllModalsDOM()">إغلاق ✓</button>
       `;
       openModal("statsModal");
     }
@@ -2899,10 +2911,10 @@
       navStack = [{ view: "login" }];
     }
     try {
-      history.replaceState({ root: true }, "", "");
-      history.pushState({ guard: true }, "", "");
+      history.replaceState({ appGuard: true, depth: 0 }, "", "");
+      history.pushState({ appGuard: true, depth: navStack.length }, "", "");
     } catch (e) {}
     render();
-  </script>
+  </script></script>
 </body>
 </html>
