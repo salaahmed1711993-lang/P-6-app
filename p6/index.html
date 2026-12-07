@@ -1628,7 +1628,7 @@
   <canvas id="confettiCanvas"></canvas>
   <div id="app">
     <header>
-      <div class="header-top-line">Mr. Ahmed Salama (01010862276) &nbsp;&nbsp; Primary 6 • Second Term</div>
+      <div class="header-top-line">Mr. Ahmed Salama (01010862276) &nbsp;&nbsp; Primary 6 . T(2)</div>
       <div class="header-controls-row">
         <button class="top-back-btn hidden" id="globalBackBtn" onclick="goBack()">⬅ رجوع</button>
         <div class="header-right">
@@ -46690,7 +46690,7 @@
     function shouldBgmPlayForCurrentView() {
       if (bgmMuted) return false;
       const cur = navStack[navStack.length - 1] || { view: "login" };
-      if (cur.view === "lessonHub" || cur.view === "studyCards" || cur.view === "quiz" || cur.view === "result") return false;
+      if (cur.view === "wordBank" || cur.view === "lessonHub" || cur.view === "studyCards" || cur.view === "quiz" || cur.view === "result") return false;
       return true;
     }
 
@@ -46716,7 +46716,7 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, t0 + delay);
         g.gain.setValueAtTime(0.0001, t0 + delay);
-        g.gain.linearRampToValueAtTime(0.017, t0 + delay + 0.14);
+        g.gain.linearRampToValueAtTime(0.026, t0 + delay + 0.14);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
         osc.connect(g);
         g.connect(filter);
@@ -47753,21 +47753,29 @@
     }
 
     function renderModeSelect(container) {
-      const greeting = gText(
-        `👋 أهلاً بك يا <strong>${appState.studentName}</strong>! اختر الطريقة التي تفضلها للمذاكرة والحل:`,
-        `👋 أهلاً بكِ يا <strong>${appState.studentName}</strong>! اختاري الطريقة التي تفضلينها للمذاكرة والحل:`
+      const greetingLine1 = gText(
+        `👋 أهلاً بك يا <strong>${appState.studentName}</strong>`,
+        `👋 أهلاً بكِ يا <strong>${appState.studentName}</strong>`
+      );
+      const greetingLine2 = gText(
+        "واختار الطريقة التي تفضلها للمذاكرة والحل:",
+        "واختاري الطريقة التي تفضلينها للمذاكرة والحل:"
       );
       const stepDesc = gText(
         "تبدأ بالدرس الأول وتنتقل خطوة بخطوة بعد إتقان كل درس (7 من 10 في الأسئلة، أو 4 من 5 في الأسئلة القصيرة).",
         "تبدئين بالدرس الأول وتنتقلين خطوة بخطوة بعد إتقان كل درس (7 من 10 في الأسئلة، أو 4 من 5 في الأسئلة القصيرة)."
       );
+      const openMid = "جميع الوحدات والدروس مفتوحة بشكل كامل في أي وقت.";
       const openDesc = gText(
         "فتح المنهج بالكامل للمراجعة السريعة بعد التأكيد.",
         "فتح المنهج بالكامل للمراجعة السريعة بعد التأكيد."
       );
 
       container.innerHTML = `
-        <div class="ar-guide" style="font-size:1.05rem;">${greeting}</div>
+        <div class="ar-guide" style="font-size:1.05rem; text-align:center;">
+          <div>${greetingLine1}</div>
+          <div style="margin-top:3px;">${greetingLine2}</div>
+        </div>
         <div class="mode-grid">
           <div class="mode-card step-by-step" onclick="playTone('tick'); chooseStudyMode('step')">
             <div class="mode-icon">🎯</div>
@@ -47777,6 +47785,7 @@
           <div class="mode-card open-all" onclick="playTone('tick'); openOpenModeConfirm()">
             <div class="mode-icon">🔓</div>
             <div class="mode-title">المنهج مفتوح بالكامل</div>
+            <div style="font-size:0.96rem; font-weight:800; color:#15803d;">${openMid}</div>
             <div class="mode-desc">${openDesc}</div>
           </div>
         </div>
@@ -47826,10 +47835,10 @@
       }
 
       let html = `
-        <div class="welcome-hero-banner">
-          <div>
-            <div style="font-size:1.05rem; font-weight:900; color:#1e3a8a;">👋 ${gText("أهلاً بك يا بطل", "أهلاً بكِ يا بطلة")}: ${appState.studentName}</div>
-            <div style="font-size:0.84rem; font-weight:700; color:var(--muted); margin-top:2px;">اللقب الحالي: <strong>${curRank}</strong> • النجوم: <strong>${appState.stars || 0} ⭐</strong></div>
+        <div class="welcome-hero-banner" style="justify-content:center; text-align:center;">
+          <div style="width:100%; text-align:center;">
+            <div style="font-size:1.05rem; font-weight:900; color:#1e3a8a;">👋 ${gText("أهلاً بك يا بطل", "أهلاً بكِ يا بطلة")} ${appState.studentName}</div>
+            <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-top:3px;">اللقب الحالي: <strong>${curRank}</strong></div>
           </div>
           ${resumeBtnHtml}
         </div>
@@ -47941,11 +47950,13 @@
       const maxStars = unit.lessons.length * 5;
       const unitPct = maxStars > 0 ? Math.min(100, Math.round((doneStars / maxStars) * 100)) : 0;
 
+      const unitArOnly = unit.arTitle.includes(":") ? unit.arTitle.split(":")[0].trim() : unit.arTitle;
+      const unitEnOnly = unit.title.includes(":") ? unit.title.split(":")[0].trim() : unit.title;
       let html = `
         <div class="overall-prog-box">
-          <div class="overall-prog-head">
-            <span>${unit.icon} نسبة إنجاز ${unit.arTitle}</span>
-            <span>${unitPct}%</span>
+          <div class="overall-prog-head" style="direction:ltr;">
+            <span style="font-weight:900;">${unitPct}%</span>
+            <span style="direction:rtl;">نسبة إنجاز ${unitArOnly}</span>
           </div>
           <div class="overall-prog-bar">
             <div class="overall-prog-fill" style="width:${unitPct}%"></div>
@@ -47960,17 +47971,22 @@
         const starsStr = unlocked ? ("⭐".repeat(starsCnt) + "☆".repeat(5 - starsCnt)) : "🔒 مغلق";
         const gBadge = isGrammar ? `<span class="badge badge-grammar">قواعد وصوتيات 🎯</span>` : "";
         const cardBg = unlocked ? lessonTones[lIdx % lessonTones.length] : "";
+        const lessonEnLabel = `Lesson ${lesson.number}`;
+        const lessonEnSub = lesson.title.includes(":") ? lesson.title.split(":").slice(1).join(":").trim() : lesson.title;
         html += `
           <div class="card ${unlocked ? (isGrammar ? 'grammar-lesson-card' : '') : 'locked'}" style="${cardBg ? 'background:' + cardBg + ';' : ''}" onclick="playTone('tick'); handleLessonHubSelect('${unit.id}', '${lesson.id}', ${unlocked})">
-            <div class="card-header">
-              <span class="card-icon">${unlocked ? (isGrammar ? '🧠' : '📘') : '🔒'}</span>
-              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <div class="card-header" style="direction:ltr;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="card-icon">${unlocked ? (isGrammar ? '🧠' : '📘') : '🔒'}</span>
+                <span style="font-size:0.95rem; font-weight:900; color:#1e3a8a;">${lessonEnLabel}</span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; direction:rtl;">
                 ${gBadge}
                 <span class="badge ${unlocked ? 'badge-open' : 'badge-lock'}">${starsStr}</span>
               </div>
             </div>
-            <div class="card-title">${lesson.title}</div>
-            <div class="card-ar">${lesson.arTitle}</div>
+            <div class="card-title" style="direction:ltr; text-align:left;">${lessonEnSub}</div>
+            <div class="card-ar" style="direction:rtl; text-align:right; display:block; width:100%;">${lesson.arTitle}</div>
             ${unlocked ? `
               <div class="unit-prog-mini">
                 <div class="unit-prog-meta"><span>الإتقان</span><span>${lPct}%</span></div>
@@ -47985,8 +48001,9 @@
       html += `
         <div class="exam-banner" style="${unitExamsUnlocked ? '' : 'opacity:0.75;'}" onclick="handleUnitSpecialClick('${unit.id}', 'exam', ${unitExamsUnlocked})">
           <div>
-            <h3>${unitExamsUnlocked ? '📝' : '🔒'} اختبار شامل على ${unit.arTitle}</h3>
-            <p>${unitExamsUnlocked ? ('20 سؤالاً متنوعاً • الدرجة من 20' + uBadge) : 'مغلق حتى إنهاء دروس الوحدة بنتائج مرضية'}</p>
+            <h3>${unitExamsUnlocked ? '📝' : '🔒'} اختبار شامل على ${unitArOnly}</h3>
+            <div style="font-size:0.86rem; font-weight:800; direction:ltr; text-align:right; opacity:0.95;">${unitEnOnly}</div>
+            <p style="margin-top:2px;">${unitExamsUnlocked ? ('20 سؤالاً متنوعاً • الدرجة من 20' + uBadge) : 'مغلق حتى إنهاء دروس الوحدة بنتائج مرضية'}</p>
           </div>
           <span style="font-size:1.9rem;">${unitExamsUnlocked ? '⭐' : '🔒'}</span>
         </div>
@@ -48002,7 +48019,7 @@
         <div class="exam-banner mistakes-exam" onclick="playTone('tick'); startMistakesPractice('${unit.id}')">
           <div>
             <h3>🛠️ ${gText("مراجعة الأسئلة التي أخطأت فيها", "مراجعة الأسئلة التي أخطأتِ فيها")} (${mCount})</h3>
-            <p>يتخزن هنا تلقائياً أي سؤال أخطأت فيه داخل الوحدة للتدرب عليه وإتقانه</p>
+            <p style="font-size:0.66rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">يتخزن هنا تلقائياً أي سؤال أخطأت فيه داخل الوحدة للتدرب عليه وإتقانه</p>
           </div>
           <span style="font-size:1.9rem;">🔄</span>
         </div>
