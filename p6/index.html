@@ -533,7 +533,7 @@
       color: #fff;
       border: none;
       border-radius: var(--radius);
-      padding: clamp(12px, 1.8vh, 16px);
+      padding: clamp(11px, 1.6vh, 14px) 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -541,6 +541,13 @@
       box-shadow: 0 6px 18px rgba(217, 119, 6, 0.24);
       transition: transform 0.15s;
       gap: 10px;
+      direction: rtl;
+      text-align: right;
+    }
+    .exam-banner > div:first-child {
+      flex: 1;
+      text-align: right;
+      direction: rtl;
     }
     .exam-banner.speed-exam {
       background: linear-gradient(135deg, #e11d48, #be123c);
@@ -47582,41 +47589,49 @@
         uBar.style.display = "flex";
       }
 
+      screenTitle.style.direction = "ltr";
+      screenTitle.style.textAlign = "left";
       if (current.view === "modeSelect") {
+        screenTitle.style.direction = "rtl";
+        screenTitle.style.textAlign = "right";
         screenTitle.textContent = "اختر نظام المذاكرة";
         renderModeSelect(main);
       } else if (current.view === "units") {
-        screenTitle.textContent = "الوحدات الدراسية (Unit 1 - Unit 5)";
+        screenTitle.textContent = "(Unit 1 -> Unit 5)";
         renderUnits(main);
       } else if (current.view === "unitHub") {
         const unit = CURRICULUM.find(u => u.id === current.unitId);
-        screenTitle.textContent = unit.arTitle;
+        screenTitle.textContent = `Unit ${unit.number}`;
         renderUnitHub(main, unit);
       } else if (current.view === "lessonHub") {
         const unit = CURRICULUM.find(u => u.id === current.unitId);
         const lesson = unit.lessons.find(l => l.id === current.lessonId);
-        screenTitle.textContent = lesson.arTitle;
+        screenTitle.textContent = `Lesson ${lesson.number}`;
         renderLessonHub(main, unit, lesson);
       } else if (current.view === "wordBank") {
         const unit = CURRICULUM.find(u => u.id === current.unitId);
-        screenTitle.textContent = `قاموس ${unit.arTitle}`;
+        screenTitle.textContent = `Unit ${unit.number}`;
         renderWordBank(main, unit);
       } else if (current.view === "studyCards") {
         const unit = CURRICULUM.find(u => u.id === current.unitId);
         const lesson = unit.lessons.find(l => l.id === current.lessonId);
         main.classList.add("no-scroll");
-        screenTitle.textContent = lesson.arTitle;
+        screenTitle.textContent = `Lesson ${lesson.number}`;
         renderStudyCards(main, unit, lesson, current.cardIndex || 0);
       } else if (current.view === "patterns") {
         const unit = CURRICULUM.find(u => u.id === current.unitId);
         const lesson = unit.lessons.find(l => l.id === current.lessonId);
-        screenTitle.textContent = lesson.arTitle;
+        screenTitle.textContent = `Lesson ${lesson.number}`;
         renderPatterns(main, unit, lesson);
       } else if (current.view === "quiz") {
+        screenTitle.style.direction = "rtl";
+        screenTitle.style.textAlign = "right";
         main.classList.add("no-scroll");
         screenTitle.textContent = quizSession.title;
         renderQuizQuestion(main);
       } else if (current.view === "result") {
+        screenTitle.style.direction = "rtl";
+        screenTitle.style.textAlign = "right";
         screenTitle.textContent = "نتيجة الاختبار";
         renderResult(main);
       }
@@ -47884,11 +47899,14 @@
         const theme = unitThemes[uIdx % unitThemes.length];
         html += `
           <div class="card" style="background:${theme.bg}; border-color:${theme.border};" onclick="playTone('tick'); navigate({view:'unitHub', unitId:'${u.id}'})">
-            <div class="card-header">
-              <span class="card-icon">${u.icon}</span>
-              <span class="badge badge-open">${u.lessons.length} دروس${mTag}</span>
+            <div class="card-header" style="direction:ltr;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="card-icon">${u.icon}</span>
+                <span style="font-size:0.96rem; font-weight:900; color:#1e3a8a;">Unit ${u.number}</span>
+              </div>
+              <span class="badge badge-open" style="direction:rtl;">${u.lessons.length} دروس${mTag}</span>
             </div>
-            <div class="card-title" style="color:#0f172a;">${u.title}</div>
+            <div class="card-title" style="color:#0f172a; direction:ltr; text-align:left;">${u.title.includes(":") ? u.title.split(":").slice(1).join(":").trim() : u.title}</div>
             <div class="card-ar" style="color:#334155;">${u.arTitle}</div>
             <div class="unit-prog-mini">
               <div class="unit-prog-meta" style="color:#334155;">
@@ -47972,7 +47990,19 @@
         const gBadge = isGrammar ? `<span class="badge badge-grammar">قواعد وصوتيات 🎯</span>` : "";
         const cardBg = unlocked ? lessonTones[lIdx % lessonTones.length] : "";
         const lessonEnLabel = `Lesson ${lesson.number}`;
-        const lessonEnSub = lesson.title.includes(":") ? lesson.title.split(":").slice(1).join(":").trim() : lesson.title;
+        let lessonEnSub = lesson.title.includes(":") ? lesson.title.split(":").slice(1).join(":").trim() : lesson.title;
+        let lessonTitleHtml = `<div class="card-title" style="direction:ltr; text-align:left;">${lessonEnSub}</div>`;
+        if (isGrammar) {
+          const parenMatch = /^(.*?)\((.*?)\)\s*$/.exec(lessonEnSub);
+          if (parenMatch) {
+            const topPart = parenMatch[1].trim();
+            const subPart = parenMatch[2].trim();
+            lessonTitleHtml = `
+              <div class="card-title" style="direction:ltr; text-align:left;">${topPart}</div>
+              <div style="font-size:0.9rem; font-weight:700; color:#5b21b6; direction:ltr; text-align:left;">${subPart}</div>
+            `;
+          }
+        }
         html += `
           <div class="card ${unlocked ? (isGrammar ? 'grammar-lesson-card' : '') : 'locked'}" style="${cardBg ? 'background:' + cardBg + ';' : ''}" onclick="playTone('tick'); handleLessonHubSelect('${unit.id}', '${lesson.id}', ${unlocked})">
             <div class="card-header" style="direction:ltr;">
@@ -47985,7 +48015,7 @@
                 <span class="badge ${unlocked ? 'badge-open' : 'badge-lock'}">${starsStr}</span>
               </div>
             </div>
-            <div class="card-title" style="direction:ltr; text-align:left;">${lessonEnSub}</div>
+            ${lessonTitleHtml}
             <div class="card-ar" style="direction:rtl; text-align:right; display:block; width:100%;">${lesson.arTitle}</div>
             ${unlocked ? `
               <div class="unit-prog-mini">
@@ -48002,8 +48032,7 @@
         <div class="exam-banner" style="${unitExamsUnlocked ? '' : 'opacity:0.75;'}" onclick="handleUnitSpecialClick('${unit.id}', 'exam', ${unitExamsUnlocked})">
           <div>
             <h3>${unitExamsUnlocked ? '📝' : '🔒'} اختبار شامل على ${unitArOnly}</h3>
-            <div style="font-size:0.86rem; font-weight:800; direction:ltr; text-align:right; opacity:0.95;">${unitEnOnly}</div>
-            <p style="margin-top:2px;">${unitExamsUnlocked ? ('20 سؤالاً متنوعاً • الدرجة من 20' + uBadge) : 'مغلق حتى إنهاء دروس الوحدة بنتائج مرضية'}</p>
+            <p>${unitExamsUnlocked ? ('20 سؤالاً متنوعاً • الدرجة من 20' + uBadge) : 'مغلق حتى إنهاء دروس الوحدة بنتائج مرضية'}</p>
           </div>
           <span style="font-size:1.9rem;">${unitExamsUnlocked ? '⭐' : '🔒'}</span>
         </div>
