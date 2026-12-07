@@ -62,13 +62,31 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #fff;
-      padding: clamp(8px, 1.3vh, 12px) clamp(10px, 2vw, 18px);
+      padding: 6px clamp(10px, 2vw, 16px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 5px;
+      z-index: 20;
+    }
+    .header-top-line {
+      text-align: center;
+      font-size: clamp(0.74rem, 1.6vw, 0.84rem);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      opacity: 0.96;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-controls-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-shrink: 0;
       gap: 6px;
-      z-index: 20;
+      width: 100%;
     }
     .top-back-btn {
       background: rgba(255, 255, 255, 0.22);
@@ -1610,17 +1628,16 @@
   <canvas id="confettiCanvas"></canvas>
   <div id="app">
     <header>
-      <button class="top-back-btn hidden" id="globalBackBtn" onclick="goBack()">⬅ رجوع</button>
-      <div class="brand">
-        <span class="brand-title">Mr. Ahmed Salama (01010862276)</span>
-        <span class="brand-sub">Primary 6 • Second Term</span>
-      </div>
-      <div class="header-right">
-        <button class="theme-btn" id="musicToggleBtn" onclick="toggleBackgroundMusic()" title="موسيقى الخلفية">🎵</button>
-        <button class="theme-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري">🌙</button>
-        <div class="student-badge" id="studentBadge" style="visibility:hidden;">
-          <span id="studentNameDisplay">طالب</span>
-          <button class="edit-btn" onclick="openEditNameModal()" title="تعديل البيانات">✏️</button>
+      <div class="header-top-line">Mr. Ahmed Salama (01010862276) &nbsp;&nbsp; Primary 6 • Second Term</div>
+      <div class="header-controls-row">
+        <button class="top-back-btn hidden" id="globalBackBtn" onclick="goBack()">⬅ رجوع</button>
+        <div class="header-right">
+          <button class="theme-btn" id="musicToggleBtn" onclick="toggleBackgroundMusic()" title="موسيقى الخلفية">🎵</button>
+          <button class="theme-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري">🌙</button>
+          <div class="student-badge" id="studentBadge" style="visibility:hidden;">
+            <span id="studentNameDisplay">طالب</span>
+            <button class="edit-btn" onclick="openEditNameModal()" title="تعديل البيانات">✏️</button>
+          </div>
         </div>
       </div>
     </header>
@@ -46673,7 +46690,7 @@
     function shouldBgmPlayForCurrentView() {
       if (bgmMuted) return false;
       const cur = navStack[navStack.length - 1] || { view: "login" };
-      if (cur.view === "studyCards" || cur.view === "quiz" || cur.view === "result") return false;
+      if (cur.view === "lessonHub" || cur.view === "studyCards" || cur.view === "quiz" || cur.view === "result") return false;
       return true;
     }
 
@@ -47157,6 +47174,7 @@
     }
 
     function openLessonSummaryModal(unitId, lessonId) {
+      stopBackgroundMusic();
       const unit = CURRICULUM.find(u => u.id === unitId);
       const lesson = unit.lessons.find(l => l.id === lessonId);
       const rows = lesson.cards.map((c, i) => `
@@ -48603,7 +48621,7 @@
         const correctSummary = qObj.pairs.map(p => `${p.l} → ${p.r}`).join(" | ");
         if (fb) {
           fb.style.color = "#dc2626";
-          fb.innerHTML = `الصواب: <strong>${correctSummary}</strong><div class="err-quick-note">ملخص الخطأ: راجع التوصيل الصحيح لكل عنصر مع مقابله.</div>`;
+          fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}<div class="err-quick-note">فكرة الحل: اربط كل عنصر بما يناسبه (${correctSummary}).</div>`;
         }
       }
 
@@ -48710,7 +48728,7 @@
         const comboNote = quizSession.combo >= 3 ? ` (🔥 ${quizSession.combo} متتالية!)` : "";
         if (fb) {
           fb.style.color = "#16a34a";
-          fb.innerHTML = `${gText("أحسنت! إجابة صحيحة 🌟", "أحسنتِ! إجابة صحيحة 🌟")}${comboNote}${expHtml}`;
+          fb.innerHTML = `${gText("أحسنت! إجابة صحيحة 🌟", "أحسنتِ! إجابة صحيحة 🌟")}${comboNote}`;
         }
       } else {
         btn.classList.add("wrong");
@@ -48719,7 +48737,7 @@
         recordMistake(qObj._unitId, qObj, chosen);
         if (fb) {
           fb.style.color = "#dc2626";
-          fb.innerHTML = `الصواب: <strong>${correct}</strong><div class="err-quick-note">ملخص الخطأ: اخترت «${chosen}» بينما الإجابة الصحيحة هي «${correct}».</div>${expHtml}`;
+          fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}<div class="err-quick-note">فكرة الحل: الإجابة الصحيحة هي «${correct}».</div>${expHtml}`;
         }
       }
       const nextBtn = document.getElementById("nextBtn");
@@ -48795,7 +48813,7 @@
         recordMistake(qObj._unitId, qObj, userSent);
         if (fb) {
           fb.style.color = "#dc2626";
-          fb.innerHTML = `الصحيح: <strong>${correctSentence}</strong><div class="err-quick-note">ملخص الخطأ: الترتيب الصحيح للجملة هو «${correctSentence}».</div>`;
+          fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}<div class="err-quick-note">فكرة الحل: نبدأ بالفاعل ثم الفعل وتكملة الجملة لتصبح: «${correctSentence}».</div>`;
         }
       }
       const nextBtn = document.getElementById("nextBtn");
