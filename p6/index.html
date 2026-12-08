@@ -47436,6 +47436,22 @@
       navigate({ view: "quiz" });
     }
 
+    function isPhonicsQuestion(qObj) {
+      if (!qObj) return false;
+      const qTxt = String(qObj.q || "").toLowerCase();
+      const ansTxt = String(qObj.ans || "").toLowerCase();
+      const fullTxt = String(qObj.full || "").toLowerCase();
+      if (/syllable|stress|vowel|sound|digraph|consonant|silent|triphthong|rhyme|split|pronounc|مقطع|صوت|نطق|تقسيم/.test(qTxt)) return true;
+      if (/syllable|stress|triphthong|short \/[eiɪʊ]\/|long \/u:\/|\/[ʃtʃfθðtd]\/|\/ɪd\/|\/aʊə\/|\/eɪə\/|\/aɪə\//.test(ansTxt)) return true;
+      if (qTxt === "syllable" || ansTxt === "syllable" || fullTxt === "syllable" || qTxt === "triphthong" || ansTxt === "triphthong" || fullTxt === "triphthong") return true;
+      if (/^[a-z]+(?:-[a-z]+)+$/.test(ansTxt) && /تقسيم|split/.test(qTxt)) return true;
+      if (qObj.pairs && Array.isArray(qObj.pairs)) {
+        const joined = qObj.pairs.map(p => `${p.l} ${p.r}`).join(" ").toLowerCase();
+        if (/syllable|stress|triphthong|short \/|long \/|ph =|ch =|sh =|th =|\/aʊə\/|\/eɪə\/|\/aɪə\//.test(joined)) return true;
+      }
+      return false;
+    }
+
     function startUnitExam(unitId) {
       const unit = CURRICULUM.find(u => u.id === unitId);
       const quotas = { choose: 4, listen: 3, missing: 3, meaning: 3, correct: 3, reorder: 2, match: 2 };
@@ -47444,7 +47460,9 @@
         let pool = [];
         unit.lessons.forEach(l => {
           if (l.questions && Array.isArray(l.questions[t])) {
-            l.questions[t].forEach(q => pool.push({ ...q, _type: t, _unitId: unitId }));
+            l.questions[t].forEach(q => {
+              if (!isPhonicsQuestion(q)) pool.push({ ...q, _type: t, _unitId: unitId });
+            });
           }
         });
         examQuestions = examQuestions.concat(shuffle(pool).slice(0, quotas[t]));
@@ -47470,7 +47488,9 @@
       let pool = [];
       unit.lessons.forEach(l => {
         if (l.questions && Array.isArray(l.questions.choose)) {
-          l.questions.choose.forEach(q => pool.push({ ...q, _type: "choose", _unitId: unitId }));
+          l.questions.choose.forEach(q => {
+            if (!isPhonicsQuestion(q)) pool.push({ ...q, _type: "choose", _unitId: unitId });
+          });
         }
       });
       const selected = shuffle(pool).slice(0, 10);
@@ -47546,7 +47566,9 @@
           if (unlocked || hasProgress) {
             ["choose", "meaning", "correct", "missing", "listen"].forEach(t => {
               if (l.questions && Array.isArray(l.questions[t])) {
-                l.questions[t].forEach(q => pool.push({ ...q, _type: t, _unitId: u.id }));
+                l.questions[t].forEach(q => {
+                  if (!isPhonicsQuestion(q)) pool.push({ ...q, _type: t, _unitId: u.id });
+                });
               }
             });
           }
@@ -47579,7 +47601,9 @@
         CURRICULUM.forEach(u => {
           u.lessons.forEach(l => {
             if (l.questions && Array.isArray(l.questions[t])) {
-              l.questions[t].forEach(q => pool.push({ ...q, _type: t, _unitId: u.id }));
+              l.questions[t].forEach(q => {
+                if (!isPhonicsQuestion(q)) pool.push({ ...q, _type: t, _unitId: u.id });
+              });
             }
           });
         });
