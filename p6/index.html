@@ -1639,7 +1639,6 @@
       <div class="header-controls-row">
         <button class="top-back-btn hidden" id="globalBackBtn" onclick="goBack()">⬅ رجوع</button>
         <div class="header-right">
-          <button class="theme-btn" id="musicToggleBtn" onclick="toggleBackgroundMusic()" title="موسيقى الخلفية">🎵</button>
           <button class="theme-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري">🌙</button>
           <div class="student-badge" id="studentBadge" style="visibility:hidden;">
             <span id="studentNameDisplay">طالب</span>
@@ -46499,19 +46498,57 @@
     let resetSecondsRemaining = 20;
     let activeRankTabMode = "earned";
 
-    try {
-      const savedStudyMins = localStorage.getItem("p6_study_minutes_today");
-      if (savedStudyMins) studyMinutesToday = parseInt(savedStudyMins, 10) || 0;
-    } catch (e) {}
+    function syncDailyStudyMinutes() {
+      const todayKey = getTodayStr();
+      try {
+        const storedDate = localStorage.getItem("p6_t2_study_minutes_date");
+        if (storedDate !== todayKey) {
+          studyMinutesToday = 0;
+          studySecondsAccum = 0;
+          localStorage.setItem("p6_t2_study_minutes_date", todayKey);
+          localStorage.setItem("p6_t2_study_minutes_today", "0");
+          localStorage.setItem("p6_t2_study_seconds_today", "0");
+        } else {
+          const savedMins = localStorage.getItem("p6_t2_study_minutes_today");
+          const savedSecs = localStorage.getItem("p6_t2_study_seconds_today");
+          studyMinutesToday = savedMins ? (parseInt(savedMins, 10) || 0) : 0;
+          studySecondsAccum = savedSecs ? (parseInt(savedSecs, 10) || 0) : 0;
+        }
+      } catch (e) {}
+      const el = document.getElementById("streakCountDisplay");
+      if (el) el.textContent = studyMinutesToday + " د";
+    }
+
+    syncDailyStudyMinutes();
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncDailyStudyMinutes();
+    });
 
     setInterval(() => {
+      const todayKey = getTodayStr();
+      try {
+        const storedDate = localStorage.getItem("p6_t2_study_minutes_date");
+        if (storedDate !== todayKey) {
+          syncDailyStudyMinutes();
+          return;
+        }
+      } catch (e) {}
+
       const isLogged = Boolean(appState && appState.studentName && isValidAccessCode(appState.accessCode));
       if (!isLogged || document.hidden) return;
+
       studySecondsAccum += 1;
+      try { localStorage.setItem("p6_t2_study_seconds_today", String(studySecondsAccum)); } catch (e) {}
+
       if (studySecondsAccum >= 60) {
         studySecondsAccum -= 60;
         studyMinutesToday += 1;
-        try { localStorage.setItem("p6_study_minutes_today", String(studyMinutesToday)); } catch (e) {}
+        try {
+          localStorage.setItem("p6_t2_study_minutes_date", todayKey);
+          localStorage.setItem("p6_t2_study_minutes_today", String(studyMinutesToday));
+          localStorage.setItem("p6_t2_study_seconds_today", String(studySecondsAccum));
+        } catch (e) {}
         const el = document.getElementById("streakCountDisplay");
         if (el) el.textContent = studyMinutesToday + " د";
       }
@@ -46679,7 +46716,7 @@
 
     let bgmTimer = null;
     let bgmStep = 0;
-    let bgmMuted = false;
+    let bgmMuted = true;
     let currentAudioCtx = null;
     let studiedLessonsSet = new Set();
     let quizWarnCountMap = {};
@@ -46695,10 +46732,7 @@
     }
 
     function shouldBgmPlayForCurrentView() {
-      if (bgmMuted) return false;
-      const cur = navStack[navStack.length - 1] || { view: "login" };
-      if (cur.view === "wordBank" || cur.view === "lessonHub" || cur.view === "studyCards" || cur.view === "quiz" || cur.view === "result") return false;
-      return true;
+      return false;
     }
 
     function playStorybookHarpStep(ctx, s) {
@@ -47067,9 +47101,39 @@
       showToast("🔄 تم تصفير التقدم بنجاح! ابدأ رحلتك من جديد.");
     }
 
+    function renderClosedScreen(container) {
+      container.innerHTML = `
+        <div class="login-wrap">
+          <div class="login-card" style="gap:16px; padding:28px 20px;">
+            <div style="font-size:3.4rem; line-height:1;">🔒</div>
+            <h2 style="color:#dc2626; font-size:1.35rem; font-weight:900;">تم إغلاق البرنامج</h2>
+            <p style="color:var(--muted); font-size:0.98rem; font-weight:700; line-height:1.6;">
+              تم إغلاق صفحة التطبيق وإيقاف الصوت بالكامل.<br/>هل تود الرجوع للمتابعة؟
+            </p>
+            <button class="cta-btn" onclick="reopenFromClosedScreen()">الرجوع للمتابعة 🔓</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function reopenFromClosedScreen() {
+      playTone("tick");
+      if (appState.studentName && isValidAccessCode(appState.accessCode)) {
+        navStack = [{ view: "modeSelect" }];
+      } else {
+        navStack = [{ view: "login" }];
+      }
+      try {
+        history.replaceState({ appGuard: true, depth: 0 }, "", "");
+        history.pushState({ appGuard: true, depth: navStack.length }, "", "");
+      } catch (e) {}
+      render();
+    }
+
     function confirmExitApp() {
       stopAutoPlay();
       clearQuizTimer();
+      stopBackgroundMusic();
       closeAllModalsDOM();
       appState.accessCode = "";
       appState.studyMode = "";
@@ -47081,7 +47145,6 @@
         history.pushState({ appGuard: true, depth: 1 }, "", "");
       } catch (e) {}
       render();
-      showToast("ℹ️ تم الخروج — من فضلك أدخل بيانات الطالب أو اختر اسماً مسجلاً.");
     }
 
     function openRankDetailsModal(mode) {
@@ -47209,6 +47272,7 @@
       const uBar = document.getElementById("unifiedBar");
       badge.style.visibility = loggedIn ? "visible" : "hidden";
       uBar.style.display = loggedIn ? "flex" : "none";
+      syncDailyStudyMinutes();
       document.getElementById("studentNameDisplay").textContent = appState.studentName || gText("طالب", "طالبة");
       document.getElementById("starCountDisplay").textContent = appState.stars || 0;
       document.getElementById("streakCountDisplay").textContent = studyMinutesToday + " د";
@@ -47244,7 +47308,17 @@
       render();
     }
 
-    function handleStepBack() {
+    function forceCloseProgramPage() {
+      stopAutoPlay();
+      clearQuizTimer();
+      stopBackgroundMusic();
+      closeAllModalsDOM();
+      navStack = [{ view: "closed" }];
+      render();
+      try { window.close(); } catch (e) {}
+    }
+
+    function handleStepBack(fromSystemBack = false) {
       stopAutoPlay();
       clearQuizTimer();
       if (activeModalId) {
@@ -47257,9 +47331,16 @@
         if (wasExit) pushNavHistory();
         return;
       }
+      const current = navStack[navStack.length - 1] || { view: "login" };
+      if (current.view === "closed") {
+        forceCloseProgramPage();
+        return;
+      }
       if (navStack.length > 1) {
         navStack.pop();
         render();
+      } else if (fromSystemBack) {
+        forceCloseProgramPage();
       } else {
         openModal("exitConfirmModal");
       }
@@ -47267,12 +47348,11 @@
 
     function goBack() {
       playTone("tick");
-      handleStepBack();
+      handleStepBack(false);
     }
 
     window.addEventListener("popstate", () => {
-      playTone("tick");
-      handleStepBack();
+      handleStepBack(true);
     });
 
     function switchToModeSelect() {
@@ -47579,6 +47659,14 @@
       const screenTitle = document.getElementById("screenTitle");
 
       main.classList.remove("no-scroll");
+      if (current.view === "closed") {
+        backBtn.classList.add("hidden");
+        uBar.style.display = "none";
+        main.classList.add("no-scroll");
+        renderClosedScreen(main);
+        syncBackgroundMusicState();
+        return;
+      }
       if (current.view === "login") {
         backBtn.classList.add("hidden");
         uBar.style.display = "none";
