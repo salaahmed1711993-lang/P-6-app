@@ -45424,135 +45424,119 @@
       navigate({ view: "grammarOnlyMenu" });
     }
 
-    function isPureGrammarQuestionP4(qObj, qType) {
-      const qText = String((qObj && qObj.q) || "").toLowerCase();
-      const optsLower = (qObj.opts || []).map(o => String(o).toLowerCase());
-      if (
-        qText.includes("silent") ||
-        qText.includes("spelling") ||
-        qText.includes("/s/") ||
-        qText.includes("/z/") ||
-        qText.includes("/ɪz/") ||
-        qText.includes("/ɔɪ/") ||
-        qText.includes("“oi”") ||
-        qText.includes("“oy”") ||
-        optsLower.some(o => o.includes("/s/") || o.includes("/z/") || o.includes("/ɪz/") || o === "oi" || o === "oy")
-      ) {
-        return false;
-      }
-      if (qType === "correct") {
-        return true;
-      }
-      if (qType === "choose") {
-        const gramTokens = [
-          "go", "went", "goes", "going",
-          "play", "plays", "played", "playing",
-          "walk", "walks", "walked", "walking",
-          "buy", "buys", "bought", "buying",
-          "eat", "eats", "ate", "eating",
-          "drink", "drinks", "drank", "drinking",
-          "give", "gives", "gave", "giving",
-          "visit", "visits", "visited", "visiting",
-          "study", "studies", "studied", "studying",
-          "move", "moves", "moved", "moving",
-          "do", "does", "did", "is", "are", "was", "were", "am",
-          "didn't", "doesn't", "don't", "isn't", "wasn't", "weren't",
-          "should", "shouldn't", "can", "can't", "must", "mustn't",
-          "a glass of", "a piece of", "a carton of", "a slice of", "a pack of", "a bottle of",
-          "some", "any", "a", "an", "two", "many",
-          "last", "now", "next", "soon", "ago", "yesterday", "tomorrow",
-          "friendly", "lazy", "rude", "angry", "wooden", "beautiful", "hard", "crowded",
-          "red", "quiet", "happy", "sad", "big", "boring", "exciting", "cold", "noisy",
-          "yellow", "quickly", "loudly", "softly", "delicious", "small", "blue", "strong",
-          "children", "childs", "childrens", "childes", "boxes", "boxs", "box", "boxen"
-        ];
-        return optsLower.some(o => gramTokens.includes(o));
-      }
-      return false;
+    function isPureGrammarQuestionP4(qObj, qType, lessonId) {
+      if (!qObj) return false;
+      const lid = String(qObj._lessonId || lessonId || "").toLowerCase();
+      const qRaw = String(qObj.q || "");
+      const qClean = qRaw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const qLower = qClean.toLowerCase();
+      const opts = Array.isArray(qObj.opts) ? qObj.opts.map(o => String(o).trim()) : [];
+      const optsLower = opts.map(o => o.toLowerCase());
+      const ansLower = String(qObj.ans || "").trim().toLowerCase();
+
+      // Exclude phonics, silent letters, spelling, pronunciation, and WH-question words
+      const blocked = [
+        "silent", "spelling", "phonics", "sound",
+        "/s/", "/z/", "/ɪz/", "/ɔɪ/", "/d/", "/t/",
+        "“oi”", "“oy”", "oi spelling", "oy spelling",
+        "who", "which", "that", "whose", "where", "when", "what", "how"
+      ];
+      if (blocked.some(b => qLower.includes(b))) return false;
+      if (optsLower.some(o => o.includes("/") || o === "oi" || o === "oy")) return false;
+
+      // Only allow questions from Lesson 5 of each unit (u1l5..u5l5) or matching the requested grammar topics
+      if (lid && !/^u[1-5]l5$/i.test(lid)) return false;
+
+      return true;
     }
 
-    function getDetailedGrammarRuleNote(qObj) {
-      const qClean = String((qObj && qObj.q) || "").replace(/<[^>]+>/g, "");
+        function getGrammarWrongNote(qObj, chosen) {
+      const qClean = String((qObj && qObj.q) || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       const qLower = qClean.toLowerCase();
       const ans = String((qObj && qObj.ans) || "").trim();
       const optsLower = ((qObj && qObj.opts) || []).map(o => String(o).toLowerCase());
+      const lid = String((qObj && qObj._lessonId) || "").toLowerCase();
 
-      if (qLower.includes("should") || optsLower.includes("should") || optsLower.includes("shouldn't")) {
-        return "💡 شرح القاعدة (إعطاء النصيحة should / shouldn't): نستخدم (should + المصدر) للنصيحة الإيجابية المفيدة، و(shouldn't + المصدر) للنهي عن فعل ضار أو خاطئ، ويأتي بعدهما الفعل في المصدر دائماً بدون أي إضافات.";
+      let reason = "لأن الصياغة المختارة لا تطابق قاعدة الجملة.";
+
+      if (lid === "u1l5" || /\b(yesterday|last week|last weekend|last friday|last night|ago|long ago|in 2000)\b/i.test(qLower)) {
+        if (/\b(did|didn't)\b/i.test(qLower) || optsLower.includes("didn't") || ans.toLowerCase() === "didn't") {
+          reason = "لأن زمن الماضي البسيط في النفي أو السؤال مع (did / didn't) يستخدم الفعل في المصدر أو أداة النفي/الاستفهام الصحيحة.";
+        } else if (optsLower.includes("last")) {
+          reason = "لأن الكلمة الزمنية الدالة على الماضي مع (week) هي «last».";
+        } else {
+          reason = "لأن الجملة في زمن الماضي البسيط وتحتاج إلى صيغة الماضي المناسبة.";
+        }
+      } else if (lid === "u2l5" || optsLower.some(o => ["and", "but", "because", "so", "or", "nor"].includes(o))) {
+        if (ans.toLowerCase() === "because") {
+          reason = "لأن «because» تربط الجملة بالسبب الذي يفسر حدوث الفعل.";
+        } else if (ans.toLowerCase() === "so") {
+          reason = "لأن «so» تربط الجملة بالنتيجة المترتبة على السبب.";
+        } else if (ans.toLowerCase() === "but") {
+          reason = "لأن «but» تفيد التناقض أو الاختلاف بين الجملتين.";
+        } else if (ans.toLowerCase() === "or" || ans.toLowerCase() === "nor") {
+          reason = `لأن «${ans}» هي أداة الربط المناسبة للاختيار أو النفي المتلازم في الجملة.`;
+        } else {
+          reason = "لأن «and» تربط بين فكرتين أو شيئين متوافقين في المعنى.";
+        }
+      } else if (lid === "u3l5" || optsLower.some(o => ["a", "an", "some", "any", "a glass of", "a piece of", "carton", "bottle", "piece"].includes(o))) {
+        if (ans.toLowerCase() === "an") {
+          reason = "لأن الاسم المفرد المعدود يبدأ بصوت متحرك لذلك نستخدم «an».";
+        } else if (ans.toLowerCase() === "a") {
+          reason = "لأن الاسم المفرد المعدود يبدأ بصوت ساكن لذلك نستخدم «a».";
+        } else if (ans.toLowerCase() === "some") {
+          reason = "لأن الجملة تستخدم «some» مع الأسماء غير المعدودة أو الجمع في الجملة المثبتة.";
+        } else {
+          reason = "لأن الجملة تتعلق بصيغ المفرد والجمع وأدوات التجزئة أو النكرة الصحيحة.";
+        }
+      } else if (lid === "u4l5") {
+        if (optsLower.includes("children") || optsLower.includes("boxes") || optsLower.includes("dishes") || optsLower.includes("buses")) {
+          reason = "لأن القاعدة تتعلق بتحويل الاسم المفرد إلى صيغة الجمع الصحيحة.";
+        } else {
+          reason = "لأن الصفة تصف الاسم أو تأتي بعد فعل (be) بالصيغة الوصفية الصحيحة.";
+        }
+      } else if (lid === "u5l5" || qLower.includes("should") || optsLower.includes("should") || optsLower.includes("shouldn't")) {
+        if (ans.toLowerCase() === "shouldn't" || qLower.includes("shouldn't")) {
+          reason = "لأن الجملة تفيد النهي أو النصيحة بعدم فعل شيء غير صحيح باستخدام «shouldn't».";
+        } else if (ans.toLowerCase() === "should") {
+          reason = "لأن الجملة تفيد النصيحة بفعل شيء مفيد وصحيح باستخدام «should».";
+        } else {
+          reason = "لأن بعد (should / shouldn't) يأتي الفعل في المصدر بدون إضافات.";
+        }
       }
-      if (
-        qLower.includes("a glass of") || qLower.includes("a piece of") || qLower.includes("a carton of") ||
-        qLower.includes("a slice of") || qLower.includes("a pack of") || qLower.includes("a bottle of") ||
-        optsLower.includes("some") || optsLower.includes("a glass of") || optsLower.includes("a piece of") ||
-        (optsLower.includes("a") && optsLower.includes("an"))
-      ) {
-        return "💡 شرح القاعدة (أدوات النكرة والتجزئة a / an / some): نستخدم (a) قبل المفرد المعدود المبدوء بصوت ساكن، و(an) قبل المفرد المعدود المبدوء بصوت متحرك (a, e, i, o, u)، ونستخدم (some) في الجملة المثبتة مع الجمع والكميات غير المعدودة، كما نستخدم أدوات التجزئة لتحديد الكمية مثل (a glass of / a piece of / a carton of).";
-      }
-      if (
-        qLower.includes("plural of") || qLower.includes("child") || qLower.includes("box") ||
-        qLower.includes("dish") || qLower.includes("bus") || qLower.includes("houses") ||
-        optsLower.includes("children") || optsLower.includes("boxes") || optsLower.includes("dishes") ||
-        optsLower.includes("buses") || optsLower.includes("these")
-      ) {
-        return "💡 شرح القاعدة (المفرد والجمع Singular & Plural): نُضيف (-s) أو (-es) للجمع المنتظم (مثل box → boxes / dish → dishes / bus → buses)، ونحفظ الجمع الشاذ (مثل child → children / man → men / woman → women / foot → feet / tooth → teeth)، ونستخدم (these) للإشارة إلى الجمع القريب.";
-      }
-      if (
-        qLower.includes("friendly") || qLower.includes("beautiful") || qLower.includes("crowded") ||
-        qLower.includes("exciting") || qLower.includes("helpful") || qLower.includes("tasty") ||
-        qLower.includes("rainy") || qLower.includes("peaceful") || qLower.includes("boring") ||
-        optsLower.includes("friendly") || optsLower.includes("beautiful") || optsLower.includes("helpful") ||
-        optsLower.includes("tasty") || optsLower.includes("rainy") || optsLower.includes("peaceful")
-      ) {
-        return "💡 شرح القاعدة (الصفات Adjectives): الصفة تصف الاسم وتأتي إما قبل الاسم الموصوف (مثل: a kind boy / a beautiful dress) أو بعد أفعال (verb to be: am / is / are / was / were) أو أفعال الحواس مثل (taste / look / feel).";
-      }
-      if (
-        qLower.includes("didn't") || qLower.includes("did ") ||
-        /\b(went|played|walked|bought|ate|drank|gave|visited|studied|moved|saw|took|came|felt|made|had|wrote|sang|wore|was|were|did)\b/i.test(ans) ||
-        /\b(did|was|were|go|play|watch|eat|visit|live|buy|study|move|give|walk)\b/i.test(ans)
-      ) {
-        return "💡 شرح القاعدة (زمن الماضي البسيط Past Simple): نستخدم الماضي البسيط للتعبير عن حدث انتهى في الماضي (مع كلمات مثل yesterday / last / ago / in the past)، بإضافة (-d / -ed / -ied) للفعل المنتظم أو حفظ تصريف الفعل الشاذ، وفي النفي نستخدم (didn't + المصدر) وفي السؤال (Did + الفاعل + المصدر).";
-      }
-      return "💡 شرح القاعدة: راجع تركيب الجملة وزمن الفعل وحروف الجر المناسبة للسياق؛ الصياغة الصحيحة هنا هي (" + ans + ").";
+
+      return `<div class="err-quick-note">❌ اختيار «${chosen}» خاطئ، والإجابة الصحيحة هي «${ans}» — السبب: ${reason}</div>`;
     }
 
-    function getDetailedWrongReason(qObj, chosen) {
-      const qClean = String((qObj && qObj.q) || "").replace(/<[^>]+>/g, "");
-      const ans = String((qObj && qObj.ans) || "").trim();
-      const errMatch = qClean.match(/\(([^)]+)\)/);
-      const wrongInside = errMatch ? errMatch[1].trim() : "";
-
-      if (qObj._type === "correct") {
-        return `الخطأ في الكلمة (${wrongInside || "المظللة"})؛ لأن القاعدة النحوية للجملة تتطلب استبدالها بـ «${ans}» بدلاً من اختيارك «${chosen}».`;
-      }
-      return `اختيارك «${chosen}» غير مناسب لقاعدة الجملة؛ الصواب هو «${ans}» ليتوافق مع الزمن والتركيب الصحيح للجملة.`;
-    }
-
-    function renderGrammarOnlyMenu(container) {
+function renderGrammarOnlyMenu(container) {
       let chooseCount = 0;
       let correctCount = 0;
       CURRICULUM.forEach(u => {
         (u.lessons || []).forEach(l => {
-          chooseCount += ((l.questions && l.questions.choose) || []).filter(q => isPureGrammarQuestionP4(q, "choose")).length;
-          correctCount += ((l.questions && l.questions.correct) || []).filter(q => isPureGrammarQuestionP4(q, "correct")).length;
+          chooseCount += ((l.questions && l.questions.choose) || []).filter(q => isPureGrammarQuestionP4(q, "choose", l.id)).length;
+          correctCount += ((l.questions && l.questions.correct) || []).filter(q => isPureGrammarQuestionP4(q, "correct", l.id)).length;
         });
       });
 
+      const chooseTarget = Math.min(10, chooseCount);
+      const correctTarget = Math.min(10, correctCount);
+
       container.innerHTML = `
         <div class="ar-guide">
-          📘 <strong>قسم أسئلة الجرامر فقط:</strong> اختر نوع التدريب (اختياري أو تصحيح)، وسيعرض لك التطبيق <strong>20 سؤالاً عشوائياً</strong> من قواعد المنهج بالكامل، وعند الخطأ يوضح لك السبب بالضبط ويشرح القاعدة في ملاحظة جانبية.
+          📘 <strong>قسم أسئلة الجرامر فقط:</strong> اختر نوع التدريب (اختياري أو تصحيح)، وسيعرض لك التطبيق <strong>10 أسئلة عشوائية</strong> من أسئلة القواعد في المنهج.
         </div>
         <div class="grammar-bank-grid">
           <div class="grammar-bank-card" onclick="playTone('tick'); startGrammarOnlyTest('choose')">
             <div class="mode-icon">☑️</div>
             <div class="mode-title">اختياري (Choose)</div>
-            <div style="font-size:0.94rem; font-weight:800; color:#7c3aed;">20 سؤالاً عشوائياً من أصل ${chooseCount} سؤال جرامر</div>
-            <div class="mode-desc">أسئلة اختيار من متعدد مجمعة من جميع قواعد الوحدات الخمس</div>
+            <div style="font-size:0.94rem; font-weight:800; color:#7c3aed;">${chooseTarget} أسئلة عشوائية من أصل ${chooseCount} سؤال جرامر</div>
+            <div class="mode-desc">أسئلة اختيار من متعدد مجمعة من دروس القواعد</div>
           </div>
           <div class="grammar-bank-card correct-bank" onclick="playTone('tick'); startGrammarOnlyTest('correct')">
             <div class="mode-icon">✍️</div>
             <div class="mode-title">تصحيح (Correct)</div>
-            <div style="font-size:0.94rem; font-weight:800; color:#2563eb;">20 سؤالاً عشوائياً من أصل ${correctCount} سؤال جرامر</div>
-            <div class="mode-desc">أسئلة تصحيح الخطأ القواعدي مجمعة من جميع قواعد الوحدات الخمس</div>
+            <div style="font-size:0.94rem; font-weight:800; color:#2563eb;">${correctTarget} أسئلة عشوائية من أصل ${correctCount} سؤال جرامر</div>
+            <div class="mode-desc">أسئلة تصحيح الخطأ القواعدي مجمعة من دروس القواعد</div>
           </div>
         </div>
       `;
@@ -45565,7 +45549,7 @@
         (unit.lessons || []).forEach(lesson => {
           const arr = (lesson.questions && lesson.questions[subType]) || [];
           arr.forEach(qObj => {
-            if (isPureGrammarQuestionP4(qObj, subType)) {
+            if (isPureGrammarQuestionP4(qObj, subType, lesson.id)) {
               pool.push({
                 ...qObj,
                 _type: subType,
@@ -45578,11 +45562,12 @@
         });
       });
 
-      const picked = shuffle(pool).slice(0, Math.min(20, pool.length));
+      const limit = Math.min(10, pool.length);
+      const picked = shuffle(pool).slice(0, limit);
       quizSession = {
         mode: "grammarOnly",
         grammarSubType: subType,
-        title: subType === "choose" ? "أسئلة جرامر فقط • اختياري (20 سؤالاً)" : "أسئلة جرامر فقط • تصحيح (20 سؤالاً)",
+        title: subType === "choose" ? `أسئلة جرامر فقط • اختياري (${limit} أسئلة)` : `أسئلة جرامر فقط • تصحيح (${limit} أسئلة)`,
         questions: picked,
         index: 0,
         score: 0,
@@ -46312,16 +46297,15 @@
 
         const nextBtn = document.getElementById("nextBtn");
         if (nextBtn) {
+          let advancing = false;
           nextBtn.onclick = function(ev) {
             ev.preventDefault();
-            if (nextBtn.disabled) return;
+            if (nextBtn.disabled || advancing) return;
+            advancing = true;
+            nextBtn.disabled = true;
             if (typeof playTone === "function") playTone("tick");
             if (typeof nextQuestion === "function") nextQuestion();
           };
-          nextBtn.addEventListener("click", function(ev) {
-            if (nextBtn.disabled) return;
-            if (typeof nextQuestion === "function") nextQuestion();
-          });
         }
       } catch (err) {
         console.error(err);
@@ -46576,15 +46560,11 @@
         recordMistake(qObj._unitId, qObj, chosen);
         if (fb) {
           fb.style.color = "#dc2626";
-          const exactReason = typeof getDetailedWrongReason === "function"
-            ? getDetailedWrongReason(qObj, chosen)
-            : `اختيارك «${chosen}» غير مناسب هنا؛ الإجابة الصحيحة هي «${correct}».`;
-          const ruleSideNote = typeof getDetailedGrammarRuleNote === "function"
-            ? getDetailedGrammarRuleNote(qObj)
-            : (expText || `لماذا اخترنا «${correct}»؟ لأنها الصياغة الصحيحة المناسبة لتركيب ومعنى الجملة.`);
-          const whyRightLine = `<div class="err-quick-note">❌ <strong>لماذا اخترنا «${correct}» وتركنا «${chosen}»؟</strong><br>${exactReason}</div>`;
-          const sideNoteBox = `<div class="explain-card">📘 <strong>ملاحظة جانبية — شرح القاعدة:</strong><br>${ruleSideNote}</div>`;
-          fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}${whyRightLine}${sideNoteBox}`;
+          if (qObj && qObj._grammarOnly && typeof getGrammarWrongNote === "function") {
+            fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}${getGrammarWrongNote(qObj, chosen)}`;
+          } else {
+            fb.textContent = gText("إجابة خاطئة ❌", "إجابة خاطئة ❌");
+          }
         }
       }
       const nextBtn = document.getElementById("nextBtn");
