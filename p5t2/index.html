@@ -1629,6 +1629,55 @@
       transform: translateY(-1px);
     }
 
+  
+    .mode-card.grammar-only-card {
+      border-color: #7c3aed;
+      background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+    }
+    body.dark-mode .mode-card.grammar-only-card {
+      background: linear-gradient(135deg, #2e1065, #172554);
+    }
+    .grammar-bank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .grammar-bank-card {
+      background: var(--card);
+      border: 3px solid #7c3aed;
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      direction: rtl;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.1);
+    }
+    .grammar-bank-card:hover {
+      transform: translateY(-3px);
+      background: #f5f3ff;
+      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.2);
+    }
+    body.dark-mode .grammar-bank-card:hover {
+      background: #2e1065;
+    }
+    .grammar-bank-card.correct-bank {
+      border-color: #2563eb;
+    }
+    .grammar-bank-card.correct-bank:hover {
+      background: #eff6ff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.2);
+    }
+    body.dark-mode .grammar-bank-card.correct-bank:hover {
+      background: #172554;
+    }
+
   </style>
 </head>
 <body>
@@ -1755,6 +1804,24 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <button class="nav-step-btn" style="background:#2563eb;" id="goStudyFromWarnBtn">مراجعة الشرح 📖</button>
         <button class="cta-btn" id="confirmEnterQuizBtn">نعم، متأكد ✓</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Grammar Only Confirm Modal -->
+  <div class="modal-backdrop" id="grammarOnlyConfirmModal" onclick="if(event.target===this){closeGrammarOnlyModal();}">
+    <div class="modal">
+      <div class="modal-top-bar">
+        <strong style="color:#7c3aed;">تنبيه قبل بدء أسئلة الجرامر 📖</strong>
+        <button type="button" class="modal-close-x" onclick="closeGrammarOnlyModal()">إغلاق ✕</button>
+      </div>
+      <div style="font-size:2.4rem; margin-bottom:6px;">📘</div>
+      <h2>من فضلك راجع القواعد أولاً</h2>
+      <p>يُفضّل مراجعة دروس القواعد في الوحدات قبل بدء اختبار الجرامر، هل تريد الاستمرار أم الرجوع؟</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="cta-btn" onclick="confirmOpenGrammarOnly()">استمر ✓</button>
+        <button type="button" class="nav-step-btn" style="background:#7c3aed;" onclick="closeGrammarOnlyModal()">ارجع ⬅</button>
       </div>
     </div>
   </div>
@@ -44924,6 +44991,11 @@
         screenTitle.style.textAlign = "right";
         screenTitle.textContent = "اختر نظام المذاكرة";
         renderModeSelect(main);
+      } else if (current.view === "grammarOnlyMenu") {
+        screenTitle.style.direction = "rtl";
+        screenTitle.style.textAlign = "right";
+        screenTitle.textContent = "أسئلة جرامر فقط";
+        renderGrammarOnlyMenu(main);
       } else if (current.view === "units") {
         screenTitle.textContent = "(Unit 1 -> Unit 5)";
         renderUnits(main);
@@ -45095,7 +45167,168 @@
       enterStudentSession(nameVal, selectedLoginGender, codeVal);
     }
 
-    function renderModeSelect(container) {
+        function closeGrammarOnlyModal() {
+      playTone("tick");
+      closeAllModalsDOM();
+      const el = document.getElementById("grammarOnlyConfirmModal");
+      if (el) el.classList.remove("show");
+      activeModalId = null;
+    }
+
+    function openGrammarOnlyConfirm() {
+      playTone("tick");
+      openModal("grammarOnlyConfirmModal");
+      const el = document.getElementById("grammarOnlyConfirmModal");
+      if (el) el.classList.add("show");
+    }
+
+    function confirmOpenGrammarOnly() {
+      playTone("tick");
+      closeAllModalsDOM();
+      const el = document.getElementById("grammarOnlyConfirmModal");
+      if (el) el.classList.remove("show");
+      activeModalId = null;
+      navigate({ view: "grammarOnlyMenu" });
+    }
+
+    function isPureGrammarQuestionP5(qObj, qType, lessonId) {
+      if (!qObj) return false;
+      const lid = String(qObj._lessonId || lessonId || "").toLowerCase();
+      const qRaw = String(qObj.q || "");
+      const qClean = qRaw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const qLower = qClean.toLowerCase();
+      const opts = Array.isArray(qObj.opts) ? qObj.opts.map(o => String(o).trim()) : [];
+      const optsLower = opts.map(o => o.toLowerCase());
+      const ansLower = String(qObj.ans || "").trim().toLowerCase();
+
+      // Exclude suffixes (-ment/-ship/-able/-ible/-er/-or/-ist), word formation & compound words
+      const blocked = [
+        "suffix", "prefix", "compound", "word building", "word formation",
+        "-ment", "-ship", "-able", "-ible", "-er", "-or", "-ist",
+        "لاحقة", "بادئة", "مركب", "تكوين"
+      ];
+      if (blocked.some(b => qLower.includes(b) || ansLower.includes(b))) return false;
+      if (optsLower.some(o => o.startsWith("-") || o.endsWith("-"))) return false;
+
+      // Grammar lessons in Primary 5 Term 2: u1l5, u2l5, u3l5, u4l5, u5l5
+      if (lid && !/^u[1-5]l5$/i.test(lid)) return false;
+
+      return true;
+    }
+
+    function getGrammarWrongNote(qObj, chosen) {
+      const qClean = String((qObj && qObj.q) || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const qLower = qClean.toLowerCase();
+      const ans = String((qObj && qObj.ans) || "").trim();
+      const optsLower = ((qObj && qObj.opts) || []).map(o => String(o).toLowerCase());
+      const lid = String((qObj && qObj._lessonId) || "").toLowerCase();
+
+      let reason = "لأن الصياغة المختارة لا تطابق قاعدة الجملة.";
+
+      if (lid === "u1l5" || optsLower.some(o => ["can", "can't", "could", "couldn't"].includes(o))) {
+        if (ans.toLowerCase() === "can" || ans.toLowerCase() === "can't") {
+          reason = "لأن «can / can't» تعبر عن الاستطاعة أو عدم الاستطاعة في الوقت الحاضر ويتبعها الفعل في المصدر.";
+        } else {
+          reason = "لأن «could / couldn't» تعبر عن الاستطاعة أو عدم الاستطاعة في الماضي ويتبعها الفعل في المصدر.";
+        }
+      } else if (lid === "u2l5" || optsLower.some(o => ["must", "mustn't", "have to", "has to", "don't have to", "doesn't have to"].includes(o))) {
+        if (ans.toLowerCase() === "mustn't") {
+          reason = "لأن «mustn't» تفيد المنع أو التحريم من فعل شيء غير مسموح به.";
+        } else if (ans.toLowerCase() === "must" || ans.toLowerCase() === "have to" || ans.toLowerCase() === "has to") {
+          reason = "لأن الجملة تفيد الإلزام أو الضرورة ويجب أن يتبعها الفعل في المصدر.";
+        } else {
+          reason = "لأن «don't / doesn't have to» تفيد عدم وجود ضرورة أو إلزام لفعل ذلك.";
+        }
+      } else if (lid === "u3l5" || /\bgoing to\b/i.test(qLower) || optsLower.includes("going to") || /ly$/i.test(ans)) {
+        if (/\bgoing to\b/i.test(qLower) || optsLower.includes("going to")) {
+          reason = "لأن صيغة المستقبل مع «going to» تعبر عن خطة أو نية مسبقة أو دليل واضح.";
+        } else {
+          reason = "لأن حال الطريقة (Adverb of Manner) يصف كيفية حدوث الفعل وغالباً ينتهي بـ (-ly).";
+        }
+      } else if (lid === "u4l5") {
+        reason = "لأن زمن الجملة في المضارع البسيط أو المضارع المستمر ويتطلب الصياغة الصحيحة مع الفاعل.";
+      } else if (lid === "u5l5" || /\b(than|the)\b/i.test(qLower) || /er$/i.test(ans) || /est$/i.test(ans)) {
+        if (/est$/i.test(ans)) {
+          reason = "لأن صيغة التفضيل العليا (Superlative) تقارن بين واحد ومجموعة وتسبقها «the».";
+        } else {
+          reason = "لأن صيغة المقارنة بين اثنين (Comparative) تستخدم (-er / more) مع «than».";
+        }
+      }
+
+      return `<div class="err-quick-note">❌ اختيار «${chosen}» خاطئ، والإجابة الصحيحة هي «${ans}» — السبب: ${reason}</div>`;
+    }
+
+    function renderGrammarOnlyMenu(container) {
+      let chooseCount = 0;
+      let correctCount = 0;
+      CURRICULUM.forEach(u => {
+        (u.lessons || []).forEach(l => {
+          chooseCount += ((l.questions && l.questions.choose) || []).filter(q => isPureGrammarQuestionP5(q, "choose", l.id)).length;
+          correctCount += ((l.questions && l.questions.correct) || []).filter(q => isPureGrammarQuestionP5(q, "correct", l.id)).length;
+        });
+      });
+
+      const chooseTarget = Math.min(10, chooseCount);
+      const correctTarget = Math.min(10, correctCount);
+
+      container.innerHTML = `
+        <div class="ar-guide">
+          📘 <strong>قسم أسئلة الجرامر فقط (سنة خامسة • الترم الثاني):</strong> اختر نوع التدريب (اختياري أو تصحيح)، وسيعرض لك التطبيق <strong>10 أسئلة عشوائية</strong> من أسئلة القواعد في المنهج.
+        </div>
+        <div class="grammar-bank-grid">
+          <div class="grammar-bank-card" onclick="playTone('tick'); startGrammarOnlyTest('choose')">
+            <div class="mode-icon">☑️</div>
+            <div class="mode-title">اختياري (Choose)</div>
+            <div style="font-size:0.94rem; font-weight:800; color:#7c3aed;">${chooseTarget} أسئلة عشوائية من أصل ${chooseCount} سؤال جرامر</div>
+            <div class="mode-desc">أسئلة اختيار من متعدد مجمعة من دروس القواعد</div>
+          </div>
+          <div class="grammar-bank-card correct-bank" onclick="playTone('tick'); startGrammarOnlyTest('correct')">
+            <div class="mode-icon">✍️</div>
+            <div class="mode-title">تصحيح (Correct)</div>
+            <div style="font-size:0.94rem; font-weight:800; color:#2563eb;">${correctTarget} أسئلة عشوائية من أصل ${correctCount} سؤال جرامر</div>
+            <div class="mode-desc">أسئلة تصحيح الخطأ القواعدي مجمعة من دروس القواعد</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startGrammarOnlyTest(subType) {
+      playTone("tick");
+      const pool = [];
+      CURRICULUM.forEach(unit => {
+        (unit.lessons || []).forEach(lesson => {
+          const arr = (lesson.questions && lesson.questions[subType]) || [];
+          arr.forEach(qObj => {
+            if (isPureGrammarQuestionP5(qObj, subType, lesson.id)) {
+              pool.push({
+                ...qObj,
+                _type: subType,
+                _unitId: unit.id,
+                _lessonId: lesson.id,
+                _grammarOnly: true
+              });
+            }
+          });
+        });
+      });
+
+      const limit = Math.min(10, pool.length);
+      const picked = shuffle(pool).slice(0, limit);
+      quizSession = {
+        mode: "grammarOnly",
+        grammarSubType: subType,
+        title: subType === "choose" ? `أسئلة جرامر فقط • اختياري (${limit} أسئلة)` : `أسئلة جرامر فقط • تصحيح (${limit} أسئلة)`,
+        questions: picked,
+        index: 0,
+        score: 0,
+        answered: false,
+        combo: 0,
+        sessionMistakes: []
+      };
+      navigate({ view: "quiz" });
+    }
+
+function renderModeSelect(container) {
       const greetingLine1 = gText(
         `👋 أهلاً بك يا <strong>${appState.studentName}</strong>`,
         `👋 أهلاً بكِ يا <strong>${appState.studentName}</strong>`
@@ -45130,6 +45363,11 @@
             <div class="mode-title">المنهج مفتوح بالكامل</div>
             <div style="font-size:0.96rem; font-weight:800; color:#15803d;">${openMid}</div>
             <div class="mode-desc">${openDesc}</div>
+          </div>
+          <div class="mode-card grammar-only-card" onclick="playTone('tick'); openGrammarOnlyConfirm()">
+            <div class="mode-icon">📘</div>
+            <div class="mode-title">أسئلة جرامر فقط</div>
+            <div class="mode-desc">تدريب اختياري وتصحيح من قواعد المنهج (10 أسئلة عشوائية لكل قسم) مع توضيح السبب وشرح القاعدة</div>
           </div>
         </div>
       `;
@@ -46111,7 +46349,11 @@
         recordMistake(qObj._unitId, qObj, chosen);
         if (fb) {
           fb.style.color = "#dc2626";
-          fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}<div class="err-quick-note">فكرة الحل: الإجابة الصحيحة هي «${correct}».</div>${expHtml}`;
+          if (qObj && qObj._grammarOnly && typeof getGrammarWrongNote === "function") {
+            fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}${getGrammarWrongNote(qObj, chosen)}`;
+          } else {
+            fb.innerHTML = `${gText("إجابة خاطئة ❌", "إجابة خاطئة ❌")}${expHtml}`;
+          }
         }
       }
       const nextBtn = document.getElementById("nextBtn");
