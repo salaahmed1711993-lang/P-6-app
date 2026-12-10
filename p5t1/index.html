@@ -46558,62 +46558,104 @@
       return true;
     }
 
-        function getGrammarWrongNote(qObj, chosen) {
+                function getGrammarWrongNote(qObj, chosen) {
       const qClean = String((qObj && qObj.q) || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       const qLower = qClean.toLowerCase();
+      const chosenStr = String(chosen || "").trim();
+      const chosenLower = chosenStr.toLowerCase();
       const ans = String((qObj && qObj.ans) || "").trim();
+      const ansLower = ans.toLowerCase();
       const optsLower = ((qObj && qObj.opts) || []).map(o => String(o).toLowerCase());
       const lid = String((qObj && qObj._lessonId) || "").toLowerCase();
 
-      let reason = "لأن الصياغة المختارة لا تطابق قاعدة الجملة.";
-
-      if (lid === "u1l5" || /\b(yesterday|last week|last weekend|last friday|last night|ago|long ago|in 2000)\b/i.test(qLower)) {
-        if (/\b(did|didn't)\b/i.test(qLower) || optsLower.includes("didn't") || ans.toLowerCase() === "didn't") {
-          reason = "لأن زمن الماضي البسيط في النفي أو السؤال مع (did / didn't) يستخدم الفعل في المصدر أو أداة النفي/الاستفهام الصحيحة.";
-        } else if (optsLower.includes("last")) {
-          reason = "لأن الكلمة الزمنية الدالة على الماضي مع (week) هي «last».";
-        } else {
-          reason = "لأن الجملة في زمن الماضي البسيط وتحتاج إلى صيغة الماضي المناسبة.";
+      // 1. Prepositions of Time (in, on, at) - Unit 4 Lesson 5 & Unit 4 Lesson 2
+      if (["in", "on", "at"].includes(ansLower) || ["in", "on", "at"].includes(chosenLower)) {
+        if (ansLower === "at") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» غير مناسب هنا؛ لأن القاعدة مع الساعات وأوقات الوجبات وتعبيرات مثل (night / midnight / lunchtime) تستخدم حرف الجر <strong>at</strong>، والإجابة الصحيحة هي <strong>${ans}</strong>.</div>`;
         }
-      } else if (lid === "u2l5" || optsLower.some(o => ["and", "but", "because", "so", "or", "nor"].includes(o))) {
-        if (ans.toLowerCase() === "because") {
-          reason = "لأن «because» تربط الجملة بالسبب الذي يفسر حدوث الفعل.";
-        } else if (ans.toLowerCase() === "so") {
-          reason = "لأن «so» تربط الجملة بالنتيجة المترتبة على السبب.";
-        } else if (ans.toLowerCase() === "but") {
-          reason = "لأن «but» تفيد التناقض أو الاختلاف بين الجملتين.";
-        } else if (ans.toLowerCase() === "or" || ans.toLowerCase() === "nor") {
-          reason = `لأن «${ans}» هي أداة الربط المناسبة للاختيار أو النفي المتلازم في الجملة.`;
-        } else {
-          reason = "لأن «and» تربط بين فكرتين أو شيئين متوافقين في المعنى.";
+        if (ansLower === "in") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» غير مناسب هنا؛ لأن القاعدة مع الشهور وفصول السنة والسنوات وفترات اليوم (مثل morning / afternoon / evening) تستخدم حرف الجر <strong>in</strong>، والإجابة الصحيحة هي <strong>${ans}</strong>.</div>`;
         }
-      } else if (lid === "u3l5" || optsLower.some(o => ["a", "an", "some", "any", "a glass of", "a piece of", "carton", "bottle", "piece"].includes(o))) {
-        if (ans.toLowerCase() === "an") {
-          reason = "لأن الاسم المفرد المعدود يبدأ بصوت متحرك لذلك نستخدم «an».";
-        } else if (ans.toLowerCase() === "a") {
-          reason = "لأن الاسم المفرد المعدود يبدأ بصوت ساكن لذلك نستخدم «a».";
-        } else if (ans.toLowerCase() === "some") {
-          reason = "لأن الجملة تستخدم «some» مع الأسماء غير المعدودة أو الجمع في الجملة المثبتة.";
-        } else {
-          reason = "لأن الجملة تتعلق بصيغ المفرد والجمع وأدوات التجزئة أو النكرة الصحيحة.";
-        }
-      } else if (lid === "u4l5") {
-        if (optsLower.includes("children") || optsLower.includes("boxes") || optsLower.includes("dishes") || optsLower.includes("buses")) {
-          reason = "لأن القاعدة تتعلق بتحويل الاسم المفرد إلى صيغة الجمع الصحيحة.";
-        } else {
-          reason = "لأن الصفة تصف الاسم أو تأتي بعد فعل (be) بالصيغة الوصفية الصحيحة.";
-        }
-      } else if (lid === "u5l5" || qLower.includes("should") || optsLower.includes("should") || optsLower.includes("shouldn't")) {
-        if (ans.toLowerCase() === "shouldn't" || qLower.includes("shouldn't")) {
-          reason = "لأن الجملة تفيد النهي أو النصيحة بعدم فعل شيء غير صحيح باستخدام «shouldn't».";
-        } else if (ans.toLowerCase() === "should") {
-          reason = "لأن الجملة تفيد النصيحة بفعل شيء مفيد وصحيح باستخدام «should».";
-        } else {
-          reason = "لأن بعد (should / shouldn't) يأتي الفعل في المصدر بدون إضافات.";
+        if (ansLower === "on") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» غير مناسب هنا؛ لأن القاعدة مع أيام الأسبوع والتواريخ المحددة تستخدم حرف الجر <strong>on</strong>، والإجابة الصحيحة هي <strong>${ans}</strong>.</div>`;
         }
       }
 
-      return `<div class="err-quick-note">❌ اختيار «${chosen}» خاطئ، والإجابة الصحيحة هي «${ans}» — السبب: ${reason}</div>`;
+      // 2. Adverbs of Frequency (always, usually, often, sometimes, rarely, never) - Unit 1 Lesson 5
+      const freqWords = ["always", "usually", "often", "sometimes", "rarely", "never"];
+      if (freqWords.includes(ansLower) || freqWords.includes(chosenLower) || /always|usually|often|sometimes|rarely|never/.test(qLower)) {
+        if (/always is|is always|are always|am always|play usually|usually play|plays always|always plays|often is|is often|helps always|always helps|have always|always have|goes never|never goes|always am|am always|often are|are often|late never|never late|are never|never are/.test(ansLower + " " + qLower)) {
+          if (/am|is|are/.test(ansLower + " " + qLower)) {
+            return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ بسبب ترتيب ظرف التكرار مع فعل يكون (am / is / are)؛ فظرف التكرار يأتي <strong>بعد</strong> فعل يكون وليس قبله، والصواب هو <strong>${ans}</strong>.</div>`;
+          }
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ بسبب ترتيب ظرف التكرار مع الفعل الأساسي؛ فظرف التكرار يأتي <strong>قبل</strong> الفعل الأساسي، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "how" && /often/.test(qLower)) {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» غير صحيح؛ لأن السؤال عن عدد مرات حدوث الفعل يبدأ بأداة الاستفهام <strong>How often</strong>، والإجابة الصحيحة هي <strong>${ans}</strong>.</div>`;
+        }
+        if (freqWords.includes(ansLower)) {
+          const pctMap = {
+            "always": "100% (دائماً)",
+            "usually": "90% (عادةً)",
+            "often": "70% (غالباً)",
+            "sometimes": "50% (أحياناً)",
+            "rarely": "20% (نادراً)",
+            "never": "0% (أبداً)"
+          };
+          const desc = pctMap[ansLower] || ans;
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» لا يتفق مع المعنى المقصود في الجملة؛ فالسياق يدل على نسبة <strong>${desc}</strong>، لذلك الإجابة الصحيحة هي <strong>${ans}</strong>.</div>`;
+        }
+      }
+
+      // 3. Articles & Quantifiers (a, an, some, any) - Unit 2 Lesson 2
+      if (["a", "an", "some", "any"].includes(ansLower) || ["a", "an", "some", "any"].includes(chosenLower)) {
+        if (ansLower === "an") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الاسم المفرد المعدود يبدأ بصوت متحرك، فنستخدم <strong>an</strong> بدلاً من <strong>a</strong> أو غيرها، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "a") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الاسم المفرد المعدود يبدأ بصوت ساكن، فنستخدم <strong>a</strong>، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "some") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الجملة مثبتة ومع الاسم الجمع أو غير المعدود نستخدم <strong>some</strong> وليس <strong>any</strong>، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "any") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الجملة في صيغة النفي أو السؤال مع الجمع أو غير المعدود فنستخدم <strong>any</strong> وليس <strong>some</strong>، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+      }
+
+      // 4. Comparative Adjectives & Prefixes (dis-, bi-, mis-) - Unit 5 Lesson 5
+      if (/cheaper|happier|dangerous|valuable|better|bigger|heavier|confusing|narrower|younger|worse|expensive|higher|longer|exciting|more|easier|less|than/.test(ansLower + " " + qLower)) {
+        if (ansLower === "than") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن المقارنة بين اثنين تحتاج إلى كلمة <strong>than</strong> بعد صفة المقارنة، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "better" || ansLower === "worse" || ansLower === "more" || ansLower === "less") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن هذه الكلمة من صفات المقارنة غير المنتظمة (مثل good → better than / bad → worse than / much-many → more / little → less)، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower.endsWith("ier") || /happier|easier|heavier/.test(ansLower)) {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الصفة القصيرة المنتهية بحرف (y) مسبوق بحرف ساكن تُحذف فيه (y) وتُضاف <strong>-ier</strong> في المقارنة، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (/more |less /.test(ansLower)) {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن الصفة طويلة (أكثر من مقطع صوتي) فنستخدم قبلها <strong>more</strong> أو <strong>less</strong> بدلاً من إضافة (-er)، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower.endsWith("er") || /cheaper|bigger|narrower|younger|longer|higher|faster|older/.test(ansLower)) {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن المقارنة بين اثنين في الصفة القصيرة تستخدم <strong>الصفة + er</strong> (مع مراعاة مضاعفة الحرف الأخير عند اللزوم)، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+      }
+
+      if (["dis-", "bi-", "mis-"].includes(ansLower) || /prefix|dislike|bicycle|misspell|misplace/.test(qLower)) {
+        if (ansLower === "dis-") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن البادئة <strong>dis-</strong> تفيد النفي أو العكس كما في <strong>dislike</strong>، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "bi-") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن البادئة <strong>bi-</strong> تعني (اثنان) كما في <strong>bicycle</strong> (دراجة بعجلتين)، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+        if (ansLower === "mis-") {
+          return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» خاطئ؛ لأن البادئة <strong>mis-</strong> تعني (بشكل خاطئ) كما في <strong>misspell</strong> و <strong>misplace</strong>، والصواب هو <strong>${ans}</strong>.</div>`;
+        }
+      }
+
+      // 5. Fallback specific explanation
+      return `<div class="err-quick-note">❌ اختيارك «${chosenStr}» لا يتطابق مع قاعدة الجملة؛ السبب أن التركيب النحوي أو الزمن هنا يتطلب الصيغة الصحيحة <strong>${ans}</strong>.</div>`;
     }
 
 function renderGrammarOnlyMenu(container) {
