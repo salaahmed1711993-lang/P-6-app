@@ -1433,7 +1433,7 @@
       matching: 60,
       listening: 40
     };
-    const STORAGE_KEY = "mr_ahmed_p2_t1_karma_v9";
+    const STORAGE_KEY = "mr_ahmed_p2_t1_karma_v10";
     let appState = {
       studentName: "كارما",
       isOpen: false,
@@ -1618,7 +1618,7 @@
         showToast("⚠️ يرجى فتح التطبيق في متصفح Chrome لتشغيل النطق الصوتي.");
         return;
       }
-      let rate = 0.75;
+      let rate = 0.8;
       if (typeof forceRate === "number") {
         rate = forceRate;
       } else {
@@ -1628,29 +1628,35 @@
           lastSpokenKey = key;
           speakSlowToggle = false;
         }
-        rate = speakSlowToggle ? 0.55 : 0.75;
+        rate = speakSlowToggle ? 0.5 : 0.8;
       }
       try {
         window.speechSynthesis.cancel();
         clearSpeakingPulses();
         const pulseEl = pulseElId ? safeGetEl(pulseElId) : null;
         if (pulseEl) pulseEl.classList.add("speaking-pulse");
-        const utter = new SpeechSynthesisUtterance(String(text || ""));
-        utter.lang = "en-US";
-        utter.rate = rate;
-        utter.pitch = 1.0;
-        const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
-        const usVoice = voices.find(function(v) { return v.lang === "en-US" && (v.name.indexOf("Google") !== -1 || v.name.indexOf("Samantha") !== -1 || v.name.indexOf("Natural") !== -1); })
-          || voices.find(function(v) { return v.lang === "en-US"; })
-          || voices.find(function(v) { return v.lang && v.lang.indexOf("en") === 0; });
-        if (usVoice) utter.voice = usVoice;
-        const finishHandler = function() {
-          if (pulseEl) pulseEl.classList.remove("speaking-pulse");
-          if (typeof onEndCallback === "function") onEndCallback();
-        };
-        utter.onend = finishHandler;
-        utter.onerror = finishHandler;
-        window.speechSynthesis.speak(utter);
+        setTimeout(function() {
+          try {
+            const utter = new SpeechSynthesisUtterance(String(text || ""));
+            utter.lang = "en-US";
+            utter.rate = rate;
+            utter.pitch = 1.0;
+            const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+            const usVoice = voices.find(function(v) { return v.lang === "en-US" && (v.name.indexOf("Google") !== -1 || v.name.indexOf("Samantha") !== -1 || v.name.indexOf("Natural") !== -1); })
+              || voices.find(function(v) { return v.lang === "en-US"; })
+              || voices.find(function(v) { return v.lang && v.lang.indexOf("en") === 0; });
+            if (usVoice) utter.voice = usVoice;
+            const finishHandler = function() {
+              if (pulseEl) pulseEl.classList.remove("speaking-pulse");
+              if (typeof onEndCallback === "function") onEndCallback();
+            };
+            utter.onend = finishHandler;
+            utter.onerror = finishHandler;
+            window.speechSynthesis.speak(utter);
+          } catch (innerErr) {
+            clearSpeakingPulses();
+          }
+        }, 45);
       } catch (e) {
         clearSpeakingPulses();
       }
@@ -1935,11 +1941,11 @@
         });
       }
       if (autoPlayActive) {
-        speakDualSpeed("auto_w_" + pIdx + "_" + safeIdx, item.word, 0.75, function() {
+        speakDualSpeed("auto_w_" + pIdx + "_" + safeIdx, item.word, 0.8, function() {
           if (!autoPlayActive) return;
           setTimeout(function() {
             if (!autoPlayActive) return;
-            speakDualSpeed("auto_s_" + pIdx + "_" + safeIdx, item.en, 0.75, function() {
+            speakDualSpeed("auto_s_" + pIdx + "_" + safeIdx, item.en, 0.8, function() {
               if (!autoPlayActive) return;
               if (safeIdx + 1 < total) {
                 setTimeout(function() {
@@ -2258,7 +2264,7 @@
         const speakListenFn = function() { speakDualSpeed("lq_" + quizSession.index, qObj.ans, null, null, "listenQBox"); };
         safeGetEl("listenQBtn").addEventListener("click", speakListenFn);
         setTimeout(function() {
-          speakDualSpeed("lq_" + quizSession.index, qObj.ans, 0.75, null, "listenQBox");
+          speakDualSpeed("lq_" + quizSession.index, qObj.ans, 0.8, null, "listenQBox");
         }, 250);
         shuffledOpts.forEach(function(opt, i) {
           const btn = safeGetEl("optBtn_" + i);
